@@ -1,0 +1,19 @@
+//app/(home)/layout.js
+"use client"
+import {usePathname} from "next/navigation";
+import Header from "@/components/layout/header";
+import Footer from "@/components/layout/footer";
+
+export default function HomeLayout({ children }) {
+    const pathname = usePathname();
+    const isAdminRoute = pathname.startsWith("/admin");
+    return (
+        <div className="w-full ">
+            {!isAdminRoute && <Header />}
+            <main>{children}</main>
+            {!isAdminRoute && (
+                <Footer/>
+            )}
+        </div>
+    )
+}
