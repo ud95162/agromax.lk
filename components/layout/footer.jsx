@@ -36,7 +36,7 @@ const FooterSubTopic = ({ name, path, color }) => {
 
 function Footer() {
     return (
-        <div className={"px-[71px] pt-[71px] pb-4 flex flex-col"}>
+        <div className={"px-[71px] pt-[71px] pb-4 flex flex-col bg-white"}>
             <div className={"flex flex-row justify-between"}>
                 <div className={"flex flex-col gap-[14px]"}>
                     <Image
@@ -73,7 +73,7 @@ function Footer() {
                 <div className={"flex flex-col justify-between pl-[200px]"}>
                     <div className={"flex flex-row gap-3 poppins-text text-[12px] text-[#717171] text-center"}>
                         <FooterSubTopic name={"Home"} path="/" color={"#717171"}/> |
-                        <FooterSubTopic name={"About"} path="/about" color={"#717171"} /> |
+                        <FooterSubTopic name={"About"} path="/about-us" color={"#717171"} /> |
                         <FooterSubTopic name={"Contact"} path="/contact" color={"#717171"}/> |
                         <FooterSubTopic name={"Products"} path="/products" color={"#717171"}/>
                     </div>

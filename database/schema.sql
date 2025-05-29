@@ -1,0 +1,89 @@
+CREATE DATABASE IF NOT EXISTS agromax;
+USE agromax;
+
+-- USERS
+CREATE TABLE IF NOT EXISTS users (
+                                     id INT AUTO_INCREMENT PRIMARY KEY,
+                                     name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    contactNumber VARCHAR(50),
+    address TEXT,
+    role ENUM('user', 'admin') DEFAULT 'user',
+    dateOfBirth DATE,
+    isActive BOOLEAN DEFAULT TRUE,
+    createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    );
+
+-- CATEGORIES
+CREATE TABLE IF NOT EXISTS categories (
+                                          id INT AUTO_INCREMENT PRIMARY KEY,
+                                          name VARCHAR(255) NOT NULL,
+    isActive BOOLEAN DEFAULT TRUE,
+    slug VARCHAR(255) NOT NULL,
+    imageUrl VARCHAR(255),
+    createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    );
+
+-- SUBCATEGORIES
+CREATE TABLE IF NOT EXISTS subCategories (
+                                             id INT AUTO_INCREMENT PRIMARY KEY,
+                                             name VARCHAR(255) NOT NULL,
+    categoryId INT,
+    isActive BOOLEAN DEFAULT TRUE,
+    slug VARCHAR(255) NOT NULL,
+    imageUrl VARCHAR(255),
+    createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (categoryId) REFERENCES categories(id) ON DELETE CASCADE
+    );
+
+-- PRODUCTS
+CREATE TABLE IF NOT EXISTS products (
+                                        id INT AUTO_INCREMENT PRIMARY KEY,
+                                        subCategoryId INT,
+                                        name VARCHAR(255) NOT NULL,
+    description VARCHAR(255),
+    shortDescription VARCHAR(255),
+    specification VARCHAR(255),
+    slug VARCHAR(255) NOT NULL,
+    isFeatured BOOLEAN DEFAULT FALSE,
+    isStock BOOLEAN DEFAULT TRUE,
+    stock INT DEFAULT 0,
+    isSelling BOOLEAN DEFAULT TRUE,
+    imageUrl VARCHAR(255),
+    regularPrice DECIMAL(10, 2) NOT NULL,
+    discountPrice DECIMAL(10, 2),
+    createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (subCategoryId) REFERENCES subCategories(id) ON DELETE CASCADE
+    );
+
+-- GALLERY
+CREATE TABLE IF NOT EXISTS gallery (
+                                       id INT AUTO_INCREMENT PRIMARY KEY,
+                                       productId INT NOT NULL,
+                                       imageUrl VARCHAR(255) NOT NULL,
+    createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (productId) REFERENCES products(id) ON DELETE CASCADE
+    );
+
+
+-- ORDERS
+CREATE TABLE IF NOT EXISTS orders (
+                                      id INT AUTO_INCREMENT PRIMARY KEY,
+                                      userId INT,
+                                      productId INT,
+                                      address TEXT NOT NULL,
+                                      contactNumber VARCHAR(50) NOT NULL,
+    totalPrice DECIMAL(10, 2) NOT NULL,
+    paymentMethod VARCHAR(50) NOT NULL,
+    paymentStatus ENUM('pending', 'paid', 'failed', 'refund') DEFAULT 'pending',
+    orderStatus ENUM('pending', 'confirmed', 'shipped', 'delivered', 'cancelled') DEFAULT 'pending',
+    createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (productId) REFERENCES products(id) ON DELETE CASCADE
+    );

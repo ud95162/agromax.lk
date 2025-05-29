@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Button from "@/components/Button";
 
 function HeroSection() {
-    const slideShowImages = ["/slide-show-1.png", "/slide-show-2.png"];
+    const slideShowImages = ["/slide-show-1.png", "/slide-show-2.png",  "/slide-show-3.png"];
     const [currentIndex, setCurrentIndex] = useState(0);
 
     // Change image every 3 seconds

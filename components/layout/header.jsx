@@ -23,7 +23,7 @@ function Header() {
 
     return (
         <div className={`
-            fixed top-0 left-0 right-0 z-50 
+            absolute top-0 left-0 right-0 z-50 
             flex flex-row justify-between items-center 
             py-[24px] px-[64px] 
             transition-all duration-300 ease-in-out
@@ -41,7 +41,7 @@ function Header() {
 
             <div className="flex flex-row gap-[48px]">
                 <HomeNav navigation='/' isCurrent={pathname === '/'} text='Home' />
-                <HomeNav navigation='/about' isCurrent={pathname === '/about'} text='About' />
+                <HomeNav navigation='/about-us' isCurrent={pathname === '/about-us'} text='About' />
                 <HomeNav navigation='/services' isCurrent={pathname === '/services'} text='Services' />
                 <HomeNav navigation='/products' isCurrent={pathname === '/products'} text='Products' />
                 <HomeNav navigation='/contact' isCurrent={pathname === '/contact'} text='Contact us' />

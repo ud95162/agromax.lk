@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/agro-tech.iml" filepath="$PROJECT_DIR$/.idea/agro-tech.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/agromax.iml" filepath="$PROJECT_DIR$/.idea/agromax.iml" />
     </modules>
   </component>
 </project>
