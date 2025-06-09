@@ -1,10 +1,10 @@
 // api/products/route.js
-import { executeQuery } from "@/lib/db";
+import {executeQuery, getConnection} from "@/lib/db";
 import {extractToken, isAdmin} from "@/lib/utils/auth";
 
 export async function GET(request) {
     try {
-        const { searchParams } = new URL(request.url);
+        const {searchParams} = new URL(request.url);
 
         // Get and convert query params
         const page = Math.max(1, parseInt(searchParams.get("page")) || 1);
@@ -17,7 +17,7 @@ export async function GET(request) {
             return Response.json({
                 success: false,
                 message: "Invalid pagination values"
-            }, { status: 400 });
+            }, {status: 400});
         }
 
         const totalResult = await executeQuery({
@@ -28,7 +28,10 @@ export async function GET(request) {
 
         // Build query directly (safe since we validated integers above)
         const products = await executeQuery({
-            query: `SELECT * FROM products ORDER BY createdAt DESC LIMIT ${size} OFFSET ${offset}`
+            query: `SELECT *
+                    FROM products
+                    ORDER BY createdAt DESC LIMIT ${size}
+                    OFFSET ${offset}`
         });
 
         return Response.json({
@@ -38,7 +41,7 @@ export async function GET(request) {
             total,
             totalPages: Math.ceil(total / size),
             data: products
-        }, { status: 200 });
+        }, {status: 200});
 
     } catch (error) {
         console.error("GET Products Error:", error);
@@ -46,19 +49,19 @@ export async function GET(request) {
             success: false,
             message: "Failed to fetch products",
             error: error.message
-        }, { status: 500 });
+        }, {status: 500});
     }
 }
 
-
+//add product
 export async function POST(request) {
+    const connection = await getConnection(); // Start DB connection for transaction
+
     try {
         const body = await request.json();
-
         const token = extractToken(request);
         await isAdmin(token);
 
-        // Validate required fields
         const {
             subCategoryId,
             name,
@@ -71,81 +74,65 @@ export async function POST(request) {
             isSelling = true,
             imageUrl,
             regularPrice,
-            discountPrice
+            discountPrice,
+            galleryImages = []
         } = body;
 
-        // Check required fields
-        if (!name || !regularPrice) {
+        // Validation
+        if (!subCategoryId || !name || !regularPrice) {
             return Response.json({
                 success: false,
-                message: "Missing required fields: name, regularPrice"
-            }, { status: 400 });
+                message: "Missing required fields: subCategoryId, name, regularPrice"
+            }, {status: 400});
         }
 
-        // Validate data types
-        if (subCategoryId && !Number.isInteger(parseInt(subCategoryId))) {
-            return Response.json({
-                success: false,
-                message: "subCategoryId must be a valid integer"
-            }, { status: 400 });
+        if (!Number.isInteger(parseInt(subCategoryId))) {
+            return Response.json({success: false, message: "subCategoryId must be a valid integer"}, {status: 400});
         }
 
         if (isNaN(parseFloat(regularPrice))) {
-            return Response.json({
-                success: false,
-                message: "regularPrice must be a valid number"
-            }, { status: 400 });
+            return Response.json({success: false, message: "regularPrice must be a valid number"}, {status: 400});
         }
 
-        // Validate discountPrice if provided
         if (discountPrice !== null && discountPrice !== undefined && isNaN(parseFloat(discountPrice))) {
             return Response.json({
                 success: false,
                 message: "discountPrice must be a valid number if provided"
-            }, { status: 400 });
+            }, {status: 400});
         }
 
-        // Check if slug already exists
+        const slug = name.toLowerCase().replace(/\s+/g, "-");
+
         const existingProduct = await executeQuery({
             query: "SELECT id FROM products WHERE slug = ?",
             values: [slug]
         });
 
         if (existingProduct.length > 0) {
-            return Response.json({
-                success: false,
-                message: "Product with this slug already exists"
-            }, { status: 400 });
+            return Response.json({success: false, message: "Product with this slug already exists"}, {status: 400});
         }
 
-        // If subCategoryId is provided, check if it exists
-        if (subCategoryId) {
-            const categoryExists = await executeQuery({
-                query: "SELECT id FROM subCategories WHERE id = ?",
-                values: [parseInt(subCategoryId)]
-            });
+        const categoryExists = await executeQuery({
+            query: "SELECT id FROM subCategories WHERE id = ?",
+            values: [parseInt(subCategoryId)]
+        });
 
-            if (categoryExists.length === 0) {
-                return Response.json({
-                    success: false,
-                    message: "SubCategory not found"
-                }, { status: 400 });
-            }
+        if (categoryExists.length === 0) {
+            return Response.json({success: false, message: "SubCategory not found"}, {status: 400});
         }
 
-        const slug = name.toLowerCase().replace(/\s+/g, "-");
+        // Begin transaction
+        await connection.beginTransaction();
 
-        // Insert new product
-        const insertQuery = `
-            INSERT INTO products (
-                subCategoryId, name, description, shortDescription, 
-                specification, slug, isFeatured, isStock, stock, 
-                isSelling, imageUrl, regularPrice, discountPrice
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        const insertProductQuery = `
+            INSERT INTO products (subCategoryId, name, description, shortDescription,
+                                  specification, slug, isFeatured, isStock, stock,
+                                  isSelling, imageUrl, regularPrice, discountPrice)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
 
-        const values = [
-            subCategoryId ? parseInt(subCategoryId) : null,
+        const productValues = [
+            parseInt(subCategoryId),
             name,
             description || null,
             shortDescription || null,
@@ -160,45 +147,52 @@ export async function POST(request) {
             discountPrice ? parseFloat(discountPrice) : null
         ];
 
-        const result = await executeQuery({
-            query: insertQuery,
-            values: values
-        });
+        const [productResult] = await connection.execute(insertProductQuery, productValues);
+        const productId = productResult.insertId;
 
-        // Get the created product
-        const newProduct = await executeQuery({
-            query: "SELECT * FROM products WHERE id = ?",
-            values: [result.insertId]
-        });
+        // Insert gallery images
+        if (Array.isArray(galleryImages) && galleryImages.length > 0) {
+            const galleryQuery = `INSERT INTO gallery (productId, imageUrl)
+                                  VALUES ?`;
+            const galleryValues = galleryImages.map(url => [productId, url]);
+            await connection.query(galleryQuery, [galleryValues]);
+        }
+
+        // Commit transaction
+        await connection.commit();
+
+        const [newProduct] = await connection.execute("SELECT * FROM products WHERE id = ?", [productId]);
 
         return Response.json({
             success: true,
-            message: "Product created successfully",
+            message: "Product and gallery saved successfully",
             data: newProduct[0]
-        }, { status: 201 });
+        }, {status: 201});
 
     } catch (error) {
         console.error("POST Products Error:", error);
 
-        // Handle specific MySQL errors
+        // Rollback transaction if anything goes wrong
+        await connection.rollback();
+
         if (error.code === 'ER_NO_REFERENCED_ROW_2') {
             return Response.json({
                 success: false,
                 message: "Invalid subCategoryId - subcategory does not exist"
-            }, { status: 400 });
+            }, {status: 400});
         }
 
         if (error.code === 'ER_DUP_ENTRY') {
-            return Response.json({
-                success: false,
-                message: "Product with this slug already exists"
-            }, { status: 400 });
+            return Response.json({success: false, message: "Product with this slug already exists"}, {status: 400});
         }
 
         return Response.json({
             success: false,
             message: "Failed to create product",
             error: error.message
-        }, { status: 500 });
+        }, {status: 500});
+
+    } finally {
+        connection.release(); // Always release connection
     }
 }

@@ -8,6 +8,7 @@
   --font-roboto: 'Roboto', sans-serif;
   --font-poppins: 'Poppins', sans-serif;
   --font-robotoCondensed: 'Roboto_Condensed', sans-serif;
+  --primary-color: #097E41;
 }
 
 @theme inline {
@@ -39,3 +40,14 @@ body {
 .roboto-condensed {
   font-family: var(--font-robotoCondensed), serif;
 }
+
+.adminButton {
+  @apply bg-[#097E41] text-white font-medium px-4 py-2 rounded-lg flex items-center gap-2 shadow-sm hover:shadow-md cursor-pointer;
+}
+
+.adminButtonCancel {
+  @apply bg-white text-black font-medium px-4 py-2 rounded-lg flex items-center gap-2 shadow-sm hover:shadow-md cursor-pointer
+  hover:bg-red-700 hover:text-white border border-gray-300 transition-colors duration-200 ease-in-out;
+}
+
+

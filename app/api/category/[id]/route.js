@@ -3,7 +3,7 @@ import {extractToken, isAdmin} from "@/lib/utils/auth";
 
 export async function GET(request, { params }) {
     try {
-        const id = params.id;
+        const { id } = await params;
 
         if (!id) {
             return Response.json({
@@ -54,7 +54,7 @@ export async function PUT(request, { params }) {
         await isAdmin(token);
 
         const body = await request.json();
-        const { isActive, imageUrl } = body;
+        const { isActive, imageUrl, name } = body;
 
         if (isActive === undefined && imageUrl === undefined) {
             return Response.json({
@@ -85,6 +85,11 @@ export async function PUT(request, { params }) {
         if (imageUrl !== undefined) {
             updates.push("imageUrl = ?");
             values.push(imageUrl);
+        }
+
+        if (name !== undefined) {
+            updates.push("name = ?");
+            values.push(name);
         }
 
         values.push(id); // For WHERE clause
