@@ -41,7 +41,7 @@ export async function GET(request, { params }) {
 
 export async function PUT(request, { params }) {
     try {
-        const orderId = params.id;
+        const {id} = await params;
         const body = await request.json();
         const { orderStatus} = body;
 
@@ -49,7 +49,7 @@ export async function PUT(request, { params }) {
         await isAdmin(token);
 
         // Validate inputs
-        if (!orderId || !orderStatus) {
+        if (!id || !orderStatus) {
             return Response.json({
                 success: false,
                 message: "Missing order ID or order status"
@@ -59,7 +59,7 @@ export async function PUT(request, { params }) {
         // Check if order exists
         const orderResult = await executeQuery({
             query: "SELECT * FROM orders WHERE id = ?",
-            values: [orderId]
+            values: [id]
         });
 
         if (orderResult.length === 0) {
@@ -72,7 +72,7 @@ export async function PUT(request, { params }) {
         // Update order status
         await executeQuery({
             query: "UPDATE orders SET orderStatus = ?, updatedAt = NOW() WHERE id = ?",
-            values: [orderStatus, orderId]
+            values: [orderStatus, id]
         });
 
         return Response.json({
@@ -92,12 +92,12 @@ export async function PUT(request, { params }) {
 
 export async function DELETE(request, { params }) {
     try {
-        const orderId = params.id;
+        const id = params.id;
 
         const token = extractToken(request);
         await isAdmin(token);
 
-        if (!orderId) {
+        if (!id) {
             return Response.json({
                 success: false,
                 message: "Order ID is required"
@@ -107,7 +107,7 @@ export async function DELETE(request, { params }) {
         // Check if order exists
         const order = await executeQuery({
             query: "SELECT * FROM orders WHERE id = ?",
-            values: [orderId]
+            values: [id]
         });
 
         if (order.length === 0) {
@@ -120,7 +120,7 @@ export async function DELETE(request, { params }) {
         // Delete order
         await executeQuery({
             query: "DELETE FROM orders WHERE id = ?",
-            values: [orderId]
+            values: [id]
         });
 
         return Response.json({

@@ -5,7 +5,7 @@ function HomeNav({isCurrent, navigation, text}) {
     return (
         <Link
             href={navigation}
-            className={`poppins-text font-bold text-[14px] leading-[24px] text-center uppercase ${isCurrent ? "text-[#7ED321]" : "text-white"}`}
+            className={`poppins-text font-bold text-[14px] leading-[24px] text-center uppercase ${isCurrent ? "text-[#7ED321]" : "text-black"}`}
         >
             {text}
         </Link>

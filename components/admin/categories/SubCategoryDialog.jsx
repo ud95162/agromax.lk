@@ -3,6 +3,7 @@
 import React, {useEffect, useState} from 'react';
 import {ImageUpload} from "@/components/admin/ImageUpload";
 import {useRouter} from "next/navigation";
+import toast from 'react-hot-toast';
 
 function SubCategoryDialog({category}) {
     const [formData, setFormData] = useState({
@@ -49,6 +50,7 @@ function SubCategoryDialog({category}) {
             setCategories(Array.isArray(data) ? data : [])
         } catch (error) {
             console.error("Error fetching categories:", error)
+            toast.error("Failed to load categories. Please refresh the page.")
             setCategories([])
         }
     }
@@ -56,6 +58,19 @@ function SubCategoryDialog({category}) {
     const handleSubmit = async (e) => {
         e.preventDefault()
         setLoading(true)
+
+        // Validation toast
+        if (!formData.name.trim()) {
+            toast.error("Sub-category name is required")
+            setLoading(false)
+            return
+        }
+
+        if (!formData.categoryId) {
+            toast.error("Please select a parent category")
+            setLoading(false)
+            return
+        }
 
         try {
             const url = category ? `/api/subCategories/${category.id}` : "/api/subCategories"
@@ -74,10 +89,21 @@ function SubCategoryDialog({category}) {
             })
 
             if (response.ok) {
+                const successMessage = category
+                    ? `Sub-category "${formData.name}" updated successfully!`
+                    : `Sub-category "${formData.name}" created successfully!`
+
+                toast.success(successMessage)
                 router.push("/admin/subcategories")
+            } else {
+                const errorData = await response.json()
+                const errorMessage = errorData.message ||
+                    (category ? "Failed to update sub-category" : "Failed to create sub-category")
+                toast.error(errorMessage)
             }
         } catch (error) {
             console.error("Error saving category:", error)
+            toast.error("Network error. Please check your connection and try again.")
         } finally {
             setLoading(false)
         }

@@ -76,14 +76,29 @@ CREATE TABLE IF NOT EXISTS orders (
                                       id INT AUTO_INCREMENT PRIMARY KEY,
                                       userId INT,
                                       productId INT,
-                                      address TEXT NOT NULL,
-                                      contactNumber VARCHAR(50) NOT NULL,
+
+    -- Total and payment
     totalPrice DECIMAL(10, 2) NOT NULL,
     paymentMethod VARCHAR(50) NOT NULL,
     paymentStatus ENUM('pending', 'paid', 'failed', 'refund') DEFAULT 'pending',
     orderStatus ENUM('pending', 'confirmed', 'shipped', 'delivered', 'cancelled') DEFAULT 'pending',
+
+    -- Shipping details
+    shippingName VARCHAR(100),
+    shippingAddress TEXT,
+    shippingPhone VARCHAR(50),
+
+    -- Billing details
+    billingName VARCHAR(100),
+    billingAddress TEXT,
+    billingPhone VARCHAR(50),
+
+    -- Timestamps
     createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    -- Foreign keys
     FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (productId) REFERENCES products(id) ON DELETE CASCADE
     );
+

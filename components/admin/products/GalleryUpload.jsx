@@ -2,45 +2,50 @@
 import {useRef, useState} from "react"
 import {Plus, Upload, X} from "lucide-react"
 import Image from "next/image"
+import toast from "react-hot-toast";
 
 function GalleryUpload({images, onChange}) {
     const [uploading, setUploading] = useState(false)
     const fileInputRef = useRef(null)
 
     const handleFileSelect = async (e) => {
-        const files = Array.from(e.target.files || [])
-        if (files.length === 0) return
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
 
-        setUploading(true)
+        setUploading(true);
         try {
             const uploadPromises = files.map(async (file) => {
-                const formData = new FormData()
-                formData.append("file", file)
+                const formData = new FormData();
+                formData.append("file", file);
 
                 const response = await fetch("/api/upload/image", {
                     method: "POST",
                     body: formData,
-                })
+                });
 
                 if (response.ok) {
-                    const data = await response.json()
-                    return data.imageUrl
+                    const data = await response.json();
+                    toast.success(`Image uploaded`);
+                    return data.imageUrl;
+                } else {
+                    toast.error(`Failed to upload image`);
+                    return null;
                 }
-                return null
-            })
+            });
 
-            const uploadedUrls = await Promise.all(uploadPromises)
-            const validUrls = uploadedUrls.filter((url) => url !== null)
-            onChange([...images, ...validUrls])
+            const uploadedUrls = await Promise.all(uploadPromises);
+            const validUrls = uploadedUrls.filter((url) => url !== null);
+            onChange([...images, ...validUrls]);
         } catch (error) {
-            console.error("Error uploading images:", error)
+            console.error("Error uploading images:", error);
+            toast.error("Something went wrong while uploading images : ",  error);
         } finally {
-            setUploading(false)
+            setUploading(false);
             if (fileInputRef.current) {
-                fileInputRef.current.value = ""
+                fileInputRef.current.value = "";
             }
         }
-    }
+    };
 
     const handleRemove = (indexToRemove) => {
         const updatedImages = images.filter((_, index) => index !== indexToRemove)
@@ -58,7 +63,7 @@ function GalleryUpload({images, onChange}) {
                 className="hidden"
             />
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 2xl:grid-cols-2 [@media(min-width:1700px)]:grid-cols-3 [@media(min-width:1900px)]:grid-cols-4 gap-4">
                 {images.map((imageUrl, index) => (
                     <div key={index} className="relative w-fit">
                         <div className="relative h-[250px] w-[250px] rounded-lg overflow-hidden border border-gray-200">

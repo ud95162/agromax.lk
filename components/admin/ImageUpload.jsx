@@ -2,34 +2,44 @@
 import { useState, useRef } from "react"
 import { Upload, X } from "lucide-react"
 import Image from "next/image"
+import toast from "react-hot-toast";
 
 export function ImageUpload({ value, onChange, isProduct = false }) {
     const [uploading, setUploading] = useState(false)
     const fileInputRef = useRef(null)
 
     const handleFileSelect = async (e) => {
-        const file = e.target.files?.[0]
-        if (!file) return
+        const file = e.target.files?.[0];
+        if (!file) return;
 
-        setUploading(true)
+        setUploading(true);
+
         try {
-            const formData = new FormData()
-            formData.append("file", file)
+            const formData = new FormData();
+            formData.append("file", file);
+
             const response = await fetch("/api/upload/image", {
                 method: "POST",
                 body: formData,
-            })
+            });
+
             if (response.ok) {
-                const data = await response.json()
-                console.log("Image uploaded", data)
-                onChange(data.imageUrl)
+                const data = await response.json();
+                console.log("Image uploaded", data);
+                onChange(data.imageUrl);
+
+                toast.success("Image uploaded successfully 🎉");
+            } else {
+                const errorData = await response.json();
+                toast.error(errorData.error || "Upload failed ❌");
             }
         } catch (error) {
-            console.error("Error uploading image:", error)
+            console.error("Error uploading image:", error);
+            toast.error("Something went wrong 😢");
         } finally {
-            setUploading(false)
+            setUploading(false);
         }
-    }
+    };
 
     const handleRemove = () => {
         onChange("")
@@ -38,7 +48,7 @@ export function ImageUpload({ value, onChange, isProduct = false }) {
         }
     }
 
-    const aspectRatio = isProduct ? "aspect-[2/1]" : "aspect-square"
+    const aspectRatio = "aspect-square"
 
     return (
         <div className="space-y-4">
@@ -50,7 +60,7 @@ export function ImageUpload({ value, onChange, isProduct = false }) {
                 className="hidden"
             />
 
-            <div className={`relative w-full ${aspectRatio} `}>
+            <div className={`relative w-[500px] ${aspectRatio} `}>
                 {value ? (
                     <>
                         <div className="relative w-full h-full rounded-lg overflow-hidden border">

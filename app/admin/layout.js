@@ -16,6 +16,7 @@ import "./../globals.css";
 import {AdminAuthProvider, useAdminAuth} from "@/contexts/AdminAuthContext";
 import {faProductHunt} from "@fortawesome/free-brands-svg-icons";
 import Image from "next/image";
+import {Toaster} from "react-hot-toast";
 
 // Font setup
 const inter = Inter({subsets: ["latin"], variable: "--font-inter"});
@@ -178,6 +179,7 @@ export default function AdminLayout({children}) {
         >
         <body className="font-sans bg-gray-900">
         <AdminAuthProvider>
+            <Toaster position="top-right" />
             <AdminLayoutContent>{children}</AdminLayoutContent>
         </AdminAuthProvider>
         </body>

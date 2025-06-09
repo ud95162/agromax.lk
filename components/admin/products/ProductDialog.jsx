@@ -5,6 +5,7 @@ import SpecificationEditor from "@/components/admin/products/SpecificationEditor
 import GalleryUpload from "@/components/admin/products/GalleryUpload";
 import {ImageUpload} from "@/components/admin/ImageUpload";
 import {useRouter} from "next/navigation";
+import {toast} from "react-hot-toast"; // Add this import
 
 function ProductDialog({product, category, subCategory}) {
     const [formData, setFormData] = useState({
@@ -59,7 +60,7 @@ function ProductDialog({product, category, subCategory}) {
                 subCategoryId: "",
                 regularPrice: "",
                 discountPrice: "",
-                stock: "",
+                stock: 0,
                 imageUrl: "",
                 isFeatured: false,
                 isStock: true,
@@ -101,6 +102,7 @@ function ProductDialog({product, category, subCategory}) {
             setCategories(Array.isArray(data) ? data : [])
         } catch (error) {
             console.error("Error fetching categories:", error)
+            toast.error("Failed to load categories. Please refresh the page.")
         }
     }
 
@@ -112,6 +114,7 @@ function ProductDialog({product, category, subCategory}) {
             setSubcategories(data)
         } catch (error) {
             console.error("Error fetching subcategories:", error)
+            toast.error("Failed to load subcategories for selected category")
         }
     }
 
@@ -123,14 +126,54 @@ function ProductDialog({product, category, subCategory}) {
             setGalleryImages(data.map((item) => item.imageUrl))
         } catch (error) {
             console.error("Error fetching gallery images:", error)
+            toast.error("Failed to load product gallery images")
         }
+    }
+
+    const validateForm = () => {
+        if (!formData.name.trim()) {
+            toast.error("Product name is required")
+            return false
+        }
+        if (!selectedCategoryId) {
+            toast.error("Please select a category")
+            return false
+        }
+        if (!formData.subCategoryId) {
+            toast.error("Please select a subcategory")
+            return false
+        }
+        if (!formData.regularPrice || parseFloat(formData.regularPrice) <= 0) {
+            toast.error("Please enter a valid regular price")
+            return false
+        }
+        if (formData.discountPrice && parseFloat(formData.discountPrice) >= parseFloat(formData.regularPrice)) {
+            toast.error("Discount price must be less than regular price")
+            return false
+        }
+        if (!formData.imageUrl) {
+            toast.error("Please upload a main product image")
+            return false
+        }
+        return true
     }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+
+        if (!validateForm()) {
+            return
+        }
+
         setLoading(true)
 
         const authToken = localStorage.getItem("adminToken")
+        if (!authToken) {
+            toast.error("Authentication required. Please login again.")
+            setLoading(false)
+            return
+        }
+
         try {
             const url = product ? `/api/products/${product.id}` : "/api/products"
             const method = product ? "PUT" : "POST"
@@ -151,15 +194,41 @@ function ProductDialog({product, category, subCategory}) {
             })
 
             if (response.ok) {
-                router.push("/admin/products")
+                const responseData = await response.json()
+                toast.success(
+                    product
+                        ? `Product "${formData.name}" updated successfully!`
+                        : `Product "${formData.name}" created successfully!`
+                )
+
+                // Add a small delay to show the success message before navigation
+                setTimeout(() => {
+                    router.push("/admin/products")
+                }, 1000)
             } else {
-                const errorData = await response.json()
+                const errorData = await response.json();
+                toast.error(`${errorData.message || "Upload failed"}. ${errorData.error || ""}`);
                 console.error("Error saving product:", errorData)
-                alert(errorData.message || "Failed to save product")
+
+                // Handle specific error cases
+                if (response.status === 401) {
+                    toast.error("Session expired. Please login again.")
+                }
+                if (response.status === 403) {
+                    toast.error("You don't have permission to perform this action")
+                }
+                if (response.status === 409) {
+                    toast.error("A product with this name already exists")
+                }
             }
         } catch (error) {
             console.error("Error saving product:", error)
-            alert("Failed to save product")
+
+            if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                toast.error("Network error. Please check your connection and try again.")
+            } else {
+                toast.error(`Failed to ${product ? 'update' : 'create'} product. Please try again.`)
+            }
         } finally {
             setLoading(false)
         }
@@ -179,202 +248,221 @@ function ProductDialog({product, category, subCategory}) {
 
     return (
         <div className="p-6">
+            <button
+                onClick={() => {router.push("/admin/products")}}
+                className="adminButtonCancel"
+            >
+                ← Back to Products
+            </button>
             {/* Header */}
-            <div className="px-6 py-4 border-b border-gray-200">
-                <h2 className="text-lg font-semibold text-gray-900">
-                    {product ? "Edit Product" : "Add Product"}
-                </h2>
-                <p className="text-sm text-gray-600 mt-1">
-                    {product ? "Update product information" : "Create a new product"}
-                </p>
+            <div className="mb-6 flex flex-row justify-between">
+                <div>
+                    <h2 className="text-3xl font-bold">
+                        {product ? "Edit Product" : "Add Product"}
+                    </h2>
+                    <p className="text-muted-foreground">
+                        {product ? "Update product information" : "Create a new product"}
+                    </p>
+                </div>
+                <div>
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="adminButton"
+                        onClick={handleSubmit}
+                    >
+                        {loading ? "Saving..." : product ? "Update" : "Create"}
+                    </button>
+                </div>
             </div>
 
             {/* Content */}
             <div className="bg-white p-10 rounded-xl">
                 <div className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                            <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-                                Product Name
-                            </label>
-                            <input
-                                id="name"
-                                type="text"
-                                value={formData.name}
-                                onChange={(e) => setFormData({...formData, name: e.target.value})}
-                                required
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            />
+                    <div className="flex flex-row gap-4">
+                        {/*left*/}
+                        <div className="flex flex-col w-full gap-6">
+                            <div className="space-y-2">
+                                <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+                                    Product Name *
+                                </label>
+                                <input
+                                    id="name"
+                                    type="text"
+                                    value={formData.name}
+                                    onChange={(e) => setFormData({...formData, name: e.target.value})}
+                                    required
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label htmlFor="category" className="block text-sm font-medium text-gray-700">
+                                    Category *
+                                </label>
+                                <select
+                                    required
+                                    id="category"
+                                    value={selectedCategoryId}
+                                    onChange={(e) => handleCategoryChange(e.target.value)}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+                                >
+                                    <option value="">Select category</option>
+                                    {categories.map((category) => (
+                                        <option key={category.id} value={category.id.toString()}>
+                                            {category.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="space-y-2">
+                                <label htmlFor="subcategory" className="block text-sm font-medium text-gray-700">
+                                    Subcategory *
+                                </label>
+                                <select
+                                    required
+                                    id="subcategory"
+                                    value={formData.subCategoryId}
+                                    onChange={(e) => setFormData({...formData, subCategoryId: e.target.value})}
+                                    disabled={subcategories.length === 0}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
+                                >
+                                    <option value="">Select subcategory</option>
+                                    {subcategories.map((subcategory) => (
+                                        <option key={subcategory.id} value={subcategory.id.toString()}>
+                                            {subcategory.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="space-y-2">
+                                <label htmlFor="shortDescription" className="block text-sm font-medium text-gray-700">
+                                    Short Description
+                                </label>
+                                <textarea
+                                    id="shortDescription"
+                                    value={formData.shortDescription}
+                                    onChange={(e) => setFormData({...formData, shortDescription: e.target.value})}
+                                    rows={2}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical"
+                                />
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10">
+                                <div className="flex items-center space-x-2">
+                                    <input
+                                        id="isFeatured"
+                                        type="checkbox"
+                                        checked={formData.isFeatured}
+                                        onChange={(e) => setFormData({...formData, isFeatured: e.target.checked})}
+                                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                    />
+                                    <label htmlFor="isFeatured" className="text-sm font-medium text-gray-700">
+                                        Featured Product
+                                    </label>
+                                </div>
+
+                                <div className="flex items-center space-x-2">
+                                    <input
+                                        id="isStock"
+                                        type="checkbox"
+                                        checked={formData.isStock}
+                                        onChange={(e) => setFormData({...formData, isStock: e.target.checked})}
+                                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                    />
+                                    <label htmlFor="isStock" className="text-sm font-medium text-gray-700">
+                                        In Stock
+                                    </label>
+                                </div>
+
+                                <div className="flex items-center space-x-2">
+                                    <input
+                                        id="isSelling"
+                                        type="checkbox"
+                                        checked={formData.isSelling}
+                                        onChange={(e) => setFormData({...formData, isSelling: e.target.checked})}
+                                        className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                                    />
+                                    <label htmlFor="isSelling" className="text-sm font-medium text-gray-700">
+                                        Available for Sale
+                                    </label>
+                                </div>
+                            </div>
+
                         </div>
 
-                        <div className="space-y-2">
-                            <label htmlFor="regularPrice" className="block text-sm font-medium text-gray-700">
-                                Regular Price
-                            </label>
-                            <input
-                                id="regularPrice"
-                                type="number"
-                                step="0.01"
-                                value={formData.regularPrice}
-                                onChange={(e) => setFormData({...formData, regularPrice: e.target.value})}
-                                required
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label htmlFor="discountPrice" className="block text-sm font-medium text-gray-700">
-                                Discount Price
-                            </label>
-                            <input
-                                id="discountPrice"
-                                type="number"
-                                step="0.01"
-                                value={formData.discountPrice}
-                                onChange={(e) => setFormData({...formData, discountPrice: e.target.value})}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label htmlFor="stock" className="block text-sm font-medium text-gray-700">
-                                Stock Quantity
-                            </label>
-                            <input
-                                id="stock"
-                                type="number"
-                                value={formData.stock}
-                                onChange={(e) => setFormData({...formData, stock: e.target.value})}
-                                required
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            />
-                        </div>
-
-                        <div className="space-y-2">
-                            <label htmlFor="category" className="block text-sm font-medium text-gray-700">
-                                Category
-                            </label>
-                            <select
-                                id="category"
-                                value={selectedCategoryId}
-                                onChange={(e) => handleCategoryChange(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
-                            >
-                                <option value="">Select category</option>
-                                {categories.map((category) => (
-                                    <option key={category.id} value={category.id.toString()}>
-                                        {category.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <div className="space-y-2">
-                            <label htmlFor="subcategory" className="block text-sm font-medium text-gray-700">
-                                Subcategory
-                            </label>
-                            <select
-                                id="subcategory"
-                                value={formData.subCategoryId}
-                                onChange={(e) => setFormData({...formData, subCategoryId: e.target.value})}
-                                disabled={subcategories.length === 0}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
-                            >
-                                <option value="">Select subcategory</option>
-                                {subcategories.map((subcategory) => (
-                                    <option key={subcategory.id} value={subcategory.id.toString()}>
-                                        {subcategory.name}
-                                    </option>
-                                ))}
-                            </select>
+                        {/*right*/}
+                        <div className="flex flex-col w-full gap-6">
+                            <div className="space-y-2">
+                                <label htmlFor="regularPrice" className="block text-sm font-medium text-gray-700">
+                                    Regular Price *
+                                </label>
+                                <input
+                                    id="regularPrice"
+                                    type="number"
+                                    step="0.01"
+                                    value={formData.regularPrice}
+                                    onChange={(e) => setFormData({...formData, regularPrice: e.target.value})}
+                                    required
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label htmlFor="discountPrice" className="block text-sm font-medium text-gray-700">
+                                    Discount Price
+                                </label>
+                                <input
+                                    id="discountPrice"
+                                    type="number"
+                                    step="0.01"
+                                    value={formData.discountPrice}
+                                    onChange={(e) => setFormData({...formData, discountPrice: e.target.value})}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label htmlFor="stock" className="block text-sm font-medium text-gray-700">
+                                    Stock Quantity
+                                </label>
+                                <input
+                                    id="stock"
+                                    type="number"
+                                    value={formData.stock}
+                                    onChange={(e) => setFormData({...formData, stock: e.target.value})}
+                                    required
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+                                    Description
+                                </label>
+                                <textarea
+                                    id="description"
+                                    value={formData.description}
+                                    onChange={(e) => setFormData({...formData, description: e.target.value})}
+                                    rows={3}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical"
+                                />
+                            </div>
                         </div>
                     </div>
-
-                    <div className="space-y-2">
-                        <label htmlFor="shortDescription" className="block text-sm font-medium text-gray-700">
-                            Short Description
-                        </label>
-                        <textarea
-                            id="shortDescription"
-                            value={formData.shortDescription}
-                            onChange={(e) => setFormData({...formData, shortDescription: e.target.value})}
-                            rows={2}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical"
-                        />
-                    </div>
-
-                    <div className="space-y-2">
-                        <label htmlFor="description" className="block text-sm font-medium text-gray-700">
-                            Description
-                        </label>
-                        <textarea
-                            id="description"
-                            value={formData.description}
-                            onChange={(e) => setFormData({...formData, description: e.target.value})}
-                            rows={3}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical"
-                        />
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="flex items-center space-x-2">
-                            <input
-                                id="isFeatured"
-                                type="checkbox"
-                                checked={formData.isFeatured}
-                                onChange={(e) => setFormData({...formData, isFeatured: e.target.checked})}
-                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                            />
-                            <label htmlFor="isFeatured" className="text-sm font-medium text-gray-700">
-                                Featured Product
+                    <div className="flex flex-row gap-4 mt-15">
+                        <div className="space-y-2">
+                            <label className="block text-sm font-medium text-gray-700">
+                                Main Product Image
                             </label>
+                            <ImageUpload
+                                value={formData.imageUrl}
+                                onChange={(url) => setFormData({...formData, imageUrl: url})}
+                                isProduct={true}
+                            />
                         </div>
-
-                        <div className="flex items-center space-x-2">
-                            <input
-                                id="isStock"
-                                type="checkbox"
-                                checked={formData.isStock}
-                                onChange={(e) => setFormData({...formData, isStock: e.target.checked})}
-                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                            />
-                            <label htmlFor="isStock" className="text-sm font-medium text-gray-700">
-                                In Stock
+                        <div className="space-y-2">
+                            <label className="block text-sm font-medium text-gray-700">
+                                Feature Images (Gallery)
                             </label>
-                        </div>
-
-                        <div className="flex items-center space-x-2">
-                            <input
-                                id="isSelling"
-                                type="checkbox"
-                                checked={formData.isSelling}
-                                onChange={(e) => setFormData({...formData, isSelling: e.target.checked})}
-                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                            />
-                            <label htmlFor="isSelling" className="text-sm font-medium text-gray-700">
-                                Available for Sale
-                            </label>
+                            <GalleryUpload images={galleryImages} onChange={setGalleryImages}/>
                         </div>
                     </div>
-
-                    <div className="space-y-2">
-                        <label className="block text-sm font-medium text-gray-700">
-                            Main Product Image
-                        </label>
-                        <ImageUpload
-                            value={formData.imageUrl}
-                            onChange={(url) => setFormData({...formData, imageUrl: url})}
-                            isProduct={true}
-                        />
-                    </div>
-
-                    <div className="space-y-2">
-                        <label className="block text-sm font-medium text-gray-700">
-                            Feature Images (Gallery)
-                        </label>
-                        <GalleryUpload images={galleryImages} onChange={setGalleryImages}/>
-                    </div>
-
                     <div className="space-y-2">
                         <label className="block text-sm font-medium text-gray-700">
                             Specifications
@@ -388,19 +476,19 @@ function ProductDialog({product, category, subCategory}) {
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
+            <div className="flex justify-start gap-3 mt-6">
                 <button
                     type="button"
                     onClick={() => router.push("/admin/products")}
-                    className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                    className="adminButtonCancel"
                 >
                     Cancel
                 </button>
                 <button
                     type="submit"
                     disabled={loading}
+                    className="adminButton"
                     onClick={handleSubmit}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                     {loading ? "Saving..." : product ? "Update" : "Create"}
                 </button>

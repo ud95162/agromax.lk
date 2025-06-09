@@ -3,6 +3,7 @@
 import React, {useEffect, useState} from 'react';
 import {ImageUpload} from "@/components/admin/ImageUpload";
 import {useRouter} from "next/navigation";
+import {toast} from "react-hot-toast"; // Add this import
 
 function CategoryDialog({category}) {
     const [formData, setFormData] = useState({
@@ -30,15 +31,42 @@ function CategoryDialog({category}) {
         }
     }, [category])
 
+    const validateForm = () => {
+        if (!formData.name.trim()) {
+            toast.error("Category name is required")
+            return false
+        }
+        if (formData.name.trim().length < 2) {
+            toast.error("Category name must be at least 2 characters long")
+            return false
+        }
+        if (!formData.imageUrl) {
+            toast.error("Please upload a category image")
+            return false
+        }
+        return true
+    }
+
     const handleSubmit = async (e) => {
         e.preventDefault()
+
+        if (!validateForm()) {
+            return
+        }
+
         setLoading(true)
+
+        const authToken = localStorage.getItem("adminToken")
+        if (!authToken) {
+            toast.error("Authentication required. Please login again.")
+            setLoading(false)
+            return
+        }
 
         try {
             const url = category ? `/api/category/${category.id}` : "/api/category"
             const method = category ? "PUT" : "POST"
 
-            const authToken = localStorage.getItem("adminToken")
             const response = await fetch(url, {
                 method,
                 headers: {
@@ -51,15 +79,46 @@ function CategoryDialog({category}) {
             })
 
             if (response.ok) {
-                router.push("/admin/categories")
+                const responseData = await response.json()
+                toast.success(
+                    category
+                        ? `Category "${formData.name}" updated successfully!`
+                        : `Category "${formData.name}" created successfully!`
+                )
+
+                // Add a small delay to show the success message before navigation
+                setTimeout(() => {
+                    router.push("/admin/categories")
+                }, 1000)
+            } else {
+                const errorData = await response.json()
+                console.error("Error saving category:", errorData)
+
+                // Handle specific error cases
+                if (response.status === 401) {
+                    toast.error("Session expired. Please login again.")
+                } else if (response.status === 403) {
+                    toast.error("You don't have permission to perform this action")
+                } else if (response.status === 409) {
+                    toast.error("A category with this name already exists")
+                } else if (response.status === 400) {
+                    toast.error(errorData.message || "Please check your input and try again")
+                } else {
+                    toast.error(errorData.message || `Failed to ${category ? 'update' : 'create'} category`)
+                }
             }
         } catch (error) {
             console.error("Error saving category:", error)
+
+            if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                toast.error("Network error. Please check your connection and try again.")
+            } else {
+                toast.error(`Failed to ${category ? 'update' : 'create'} category. Please try again.`)
+            }
         } finally {
             setLoading(false)
         }
     }
-
 
     return (
         <div className="p-6">
@@ -81,7 +140,7 @@ function CategoryDialog({category}) {
                             {/* Category Name */}
                             <div className="space-y-1">
                                 <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-                                    Category Name
+                                    Category Name *
                                 </label>
                                 <input
                                     id="name"
@@ -90,6 +149,7 @@ function CategoryDialog({category}) {
                                     value={formData.name}
                                     onChange={(e) => setFormData({...formData, name: e.target.value})}
                                     required
+                                    placeholder="Enter category name"
                                 />
                             </div>
 
@@ -110,7 +170,7 @@ function CategoryDialog({category}) {
                         <div className="flex-1">
                             <div className="space-y-1">
                                 <label className="block text-sm font-medium text-gray-700">
-                                    Category Image
+                                    Category Image *
                                 </label>
                                 <div className="w-full h-full">
                                     <ImageUpload

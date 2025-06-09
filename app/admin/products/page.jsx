@@ -2,6 +2,7 @@
 import React, {useEffect, useState} from 'react';
 import Image from "next/image";
 import {useRouter} from "next/navigation";
+import toast from 'react-hot-toast';
 
 function Products() {
     const [products, setProducts] = useState([])
@@ -12,6 +13,7 @@ function Products() {
     const [size, setSize] = useState(10)
     const [totalProducts, setTotalProducts] = useState(0)
     const [totalPages, setTotalPages] = useState(0)
+    const [isLoading, setIsLoading] = useState(false)
     const router = useRouter();
 
     useEffect(() => {
@@ -19,18 +21,28 @@ function Products() {
     }, [size, page])
 
     const fetchProducts = async () => {
+        setIsLoading(true)
         try {
             const response = await fetch(`/api/products?page=${page}&size=${size}`, {
                 method: "GET",
             })
+
+            if (!response.ok) {
+                throw new Error(`Failed to fetch products: ${response.status}`)
+            }
+
             const json = await response.json();
             const data = json.data;
             setProducts(Array.isArray(data) ? data : [])
             setTotalProducts(json.total)
             setTotalPages(json.totalPages)
+            
         } catch (error) {
             console.error("Error fetching products:", error)
             setProducts([])
+            toast.error("Failed to load products. Please try again.")
+        } finally {
+            setIsLoading(false)
         }
     }
 
@@ -39,6 +51,7 @@ function Products() {
     }
 
     const handleEditCategory = (product) => {
+        toast.success(`Opening editor for "${product.name}"`)
         router.push(`/admin/edit-product/${product.slug}`)
     }
 
@@ -51,25 +64,48 @@ function Products() {
         if (!productToDelete) return
 
         const authToken = localStorage.getItem("adminToken");
+
+        if (!authToken) {
+            toast.error("Authentication token not found. Please login again.")
+            return
+        }
+
+        // Show loading toast
+        const loadingToast = toast.loading(`Deleting "${productToDelete.name}"...`)
+
         try {
-            await fetch(`/api/products/${productToDelete.id}`, {
+            const response = await fetch(`/api/products/${productToDelete.id}`, {
                 method: "DELETE",
                 headers: {
                     "Content-Type": "application/json",
                     "Authorization": `Bearer ${authToken}`,
                 },
             })
+
+            if (!response.ok) {
+                throw new Error(`Failed to delete product: ${response.status}`)
+            }
+
+            // Dismiss loading toast and show success
+            toast.dismiss(loadingToast)
+            toast.success(`"${productToDelete.name}" has been deleted successfully`)
+
             fetchProducts()
             setDeleteConfirmOpen(false)
             setProductToDelete(null)
         } catch (error) {
             console.error("Error deleting product:", error)
+
+            // Dismiss loading toast and show error
+            toast.dismiss(loadingToast)
+            toast.error(`Failed to delete "${productToDelete.name}". Please try again.`)
         }
     }
 
     const handleCancelDelete = () => {
         setDeleteConfirmOpen(false)
         setProductToDelete(null)
+        toast.success("Delete operation cancelled")
     }
 
     const filteredCategories = Array.isArray(products)
@@ -79,8 +115,33 @@ function Products() {
         : []
 
     const handleChange = (e) => {
-        setSize(Number(e.target.value)); // update size state
+        const newSize = Number(e.target.value)
+        setSize(newSize)
+        setPage(1) // Reset to first page when changing size
+        toast.success(`Page size changed to ${newSize} items`)
     };
+
+    const handlePageChange = (newPage) => {
+        setPage(newPage)
+        toast.success(`Navigated to page ${newPage}`)
+    }
+
+    const handleSearch = (e) => {
+        const value = e.target.value
+        setSearchTerm(value)
+
+        if (value.trim()) {
+            const filteredCount = products.filter((product) =>
+                product.name.toLowerCase().includes(value.toLowerCase())
+            ).length
+
+            if (filteredCount === 0) {
+                toast.error(`No products found matching "${value}"`)
+            } else {
+                toast.success(`Found ${filteredCount} product${filteredCount === 1 ? '' : 's'} matching "${value}"`)
+            }
+        }
+    }
 
     return (
         <div className="p-6">
@@ -96,7 +157,7 @@ function Products() {
                         type="text"
                         placeholder="Search products..."
                         value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
+                        onChange={handleSearch}
                         className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     />
                 </div>
@@ -130,7 +191,11 @@ function Products() {
             </div>
 
             <div className="mt-6 overflow-x-auto">
-                {filteredCategories.length > 0 ? (
+                {isLoading ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                        Loading products...
+                    </div>
+                ) : filteredCategories.length > 0 ? (
                     <table
                         className="min-w-full bg-white shadow-lg rounded-xl overflow-hidden border border-gray-200/50">
                         <thead className="bg-gradient-to-r from-slate-50 to-gray-50">
@@ -271,7 +336,7 @@ function Products() {
 
                 <div className="flex items-center gap-1">
                     <button
-                        onClick={() => page > 1 && setPage(page - 1)}
+                        onClick={() => page > 1 && handlePageChange(page - 1)}
                         disabled={page === 1}
                         className="px-2 py-1 rounded border text-sm disabled:opacity-50"
                     >
@@ -288,7 +353,7 @@ function Products() {
                         .map(p => (
                             <button
                                 key={p}
-                                onClick={() => setPage(p)}
+                                onClick={() => handlePageChange(p)}
                                 className={`px-3 py-1 rounded border text-sm ${
                                     p === page ? 'bg-[#097E41] text-white' : 'hover:bg-gray-100'
                                 }`}
@@ -298,7 +363,7 @@ function Products() {
                         ))}
 
                     <button
-                        onClick={() => page < totalPages && setPage(page + 1)}
+                        onClick={() => page < totalPages && handlePageChange(page + 1)}
                         disabled={page === totalPages}
                         className="px-2 py-1 rounded border text-sm disabled:opacity-50"
                     >
@@ -330,7 +395,7 @@ function Products() {
                             </div>
                             <div className="ml-3">
                                 <h3 className="text-lg font-medium text-gray-900">
-                                    Delete Category
+                                    Delete Product
                                 </h3>
                             </div>
                         </div>

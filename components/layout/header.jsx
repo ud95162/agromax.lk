@@ -8,26 +8,15 @@ import HomeNav from "@/components/home/HomeNav";
 import Button from "@/components/Button";
 
 function Header() {
-    const [isScrolled, setIsScrolled] = useState(false);
     const pathname = usePathname();
-
-    useEffect(() => {
-        const handleScroll = () => {
-            const scrollTop = window.scrollY;
-            setIsScrolled(scrollTop > 50);
-        };
-
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
 
     return (
         <div className={`
-            absolute top-0 left-0 right-0 z-50 
+            fixed top-0 left-0 right-0 z-50 
             flex flex-row justify-between items-center 
             py-[24px] px-[64px] 
             transition-all duration-300 ease-in-out
-            ${isScrolled ? 'bg-black/20 backdrop-blur-md shadow-lg' : 'bg-transparent'}
+            bg-white
         `}>
             <Link href="/">
                 <Image

@@ -2,6 +2,7 @@
 import React, {useEffect, useState} from 'react';
 import Image from "next/image";
 import {useRouter} from "next/navigation";
+import toast from 'react-hot-toast';
 
 function SubCategories() {
     const [subCategories, setSubCategories] = useState([])
@@ -9,6 +10,7 @@ function SubCategories() {
     const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
     const [categoryToDelete, setCategoryToDelete] = useState(null)
     const [categoryNames, setCategoryNames] = useState([])
+    const [isDeleting, setIsDeleting] = useState(false)
     const router = useRouter();
 
     useEffect(() => {
@@ -45,6 +47,7 @@ function SubCategories() {
 
         } catch (error) {
             console.error("Error fetching subCategories:", error)
+            toast.error("Failed to load sub-categories. Please refresh the page.")
             setSubCategories([])
         }
     }
@@ -65,20 +68,33 @@ function SubCategories() {
     const handleConfirmDelete = async () => {
         if (!categoryToDelete) return
 
+        setIsDeleting(true)
         const authToken = localStorage.getItem("adminToken");
+
         try {
-            await fetch(`/api/subCategories/${categoryToDelete.id}`, {
+            const response = await fetch(`/api/subCategories/${categoryToDelete.id}`, {
                 method: "DELETE",
                 headers: {
                     "Content-Type": "application/json",
                     "Authorization": `Bearer ${authToken}`,
                 },
             })
-            fetchSubCategories()
-            setDeleteConfirmOpen(false)
-            setCategoryToDelete(null)
+
+            if (response.ok) {
+                toast.success(`Sub-category "${categoryToDelete.name}" deleted successfully!`)
+                fetchSubCategories()
+                setDeleteConfirmOpen(false)
+                setCategoryToDelete(null)
+            } else {
+                const errorData = await response.json()
+                const errorMessage = errorData.message || "Failed to delete sub-category"
+                toast.error(errorMessage)
+            }
         } catch (error) {
             console.error("Error deleting category:", error)
+            toast.error("Network error. Please check your connection and try again.")
+        } finally {
+            setIsDeleting(false)
         }
     }
 
@@ -102,9 +118,12 @@ function SubCategories() {
             const data = json.data;
             return data.name
         } catch (error) {
-            console.error("Error fetching subCategories:", error);
+            console.error("Error fetching category:", error);
+            toast.error(`Failed to load category information for ID: ${id}`)
+            return 'Unknown'
         }
     }
+
     return (
         <div className="p-6">
             <div className="flex items-center justify-between mb-6">
@@ -270,7 +289,7 @@ function SubCategories() {
                             </div>
                             <div className="ml-3">
                                 <h3 className="text-lg font-medium text-gray-900">
-                                    Delete Category
+                                    Delete Sub-Category
                                 </h3>
                             </div>
                         </div>
@@ -283,15 +302,17 @@ function SubCategories() {
                         <div className="flex justify-end gap-3">
                             <button
                                 onClick={handleCancelDelete}
-                                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200"
+                                disabled={isDeleting}
+                                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleConfirmDelete}
-                                className="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors duration-200"
+                                disabled={isDeleting}
+                                className="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                Delete
+                                {isDeleting ? "Deleting..." : "Delete"}
                             </button>
                         </div>
                     </div>

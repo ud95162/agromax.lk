@@ -4,9 +4,9 @@ import { join } from "path";
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || "/Users/naazz/Desktop/uploads";
 
-export async function GET(request, context) {
+export async function GET(request, {params}) {
   try {
-    const filename = context.params.filename;
+    const { filename } = await params;
     const filePath = join(UPLOAD_DIR, filename);
 
     const fileBuffer = await readFile(filePath);
