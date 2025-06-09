@@ -1,35 +1,23 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef } from "react"
 import { Plus, Trash2, ChevronDown, ChevronRight } from "lucide-react"
 
 function SpecificationEditor({ specifications, onChange }) {
     const idCounter = useRef(0)
-    const [specs, setSpecs] = useState([])
-    const [expandedGroups, setExpandedGroups] = useState(new Set())
-    const lastSpecifications = useRef(specifications)
-
-    // Update specs when specifications prop changes
-    useEffect(() => {
-        if (specifications !== lastSpecifications.current) {
-            console.log("specifications", specifications)
-            try {
-                if (specifications) {
-                    const parsed = JSON.parse(specifications)
-                    const converted = convertJsonToSpecs(parsed)
-                    setSpecs(converted)
-                    console.log("specs : ", specs)
-                } else {
-                    setSpecs([])
-                    console.log("no valid specs")
-                }
-            } catch {
-                setSpecs([])
-                console.log("no valid specs")
+    const [specs, setSpecs] = useState(() => {
+        try {
+            if (specifications) {
+                const parsed = JSON.parse(specifications)
+                return convertJsonToSpecs(parsed)
             }
-            lastSpecifications.current = specifications
+            return []
+        } catch {
+            return []
         }
-    }, [specifications])
+    })
+
+    const [expandedGroups, setExpandedGroups] = useState(new Set())
 
     const generateId = () => {
         idCounter.current += 1
@@ -39,7 +27,6 @@ function SpecificationEditor({ specifications, onChange }) {
     const convertJsonToSpecs = (json, parentKey = "") => {
         const result = []
 
-        console.log("json : ", json)
         Object.entries(json).forEach(([key, value]) => {
             const fullKey = parentKey ? `${parentKey}.${key}` : key
 
@@ -69,7 +56,6 @@ function SpecificationEditor({ specifications, onChange }) {
     const convertSpecsToJson = (specsList) => {
         const result = {}
 
-        console.log("specsList : ", specsList)
         specsList.forEach((spec) => {
             if (spec.type === "group") {
                 const groupData = convertSpecsToJson(spec.children)
@@ -93,7 +79,6 @@ function SpecificationEditor({ specifications, onChange }) {
         const jsonData = convertSpecsToJson(newSpecs)
         onChange(Object.keys(jsonData).length > 0 ? JSON.stringify(jsonData) : "")
     }
-
 
     const addField = (parentSpecs = specs, parentIndex = null) => {
         const newField = {
@@ -208,7 +193,14 @@ function SpecificationEditor({ specifications, onChange }) {
                     onChange={(e) => updateSpec(index, "value", e.target.value, parentIndex)}
                     className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
-
+                <select
+                    value={spec.dataType}
+                    onChange={(e) => updateSpec(index, "dataType", e.target.value, parentIndex)}
+                    className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
+                >
+                    <option value="text">Text</option>
+                    <option value="number">Number</option>
+                </select>
             </div>
             <button
                 type="button"

@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/app/api/category/[id]/route.js" dialect="GenericSQL" />
     <file url="file://$PROJECT_DIR$/app/api/category/route.js" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/app/api/category/slug/[slug]/route.js" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/app/api/orders/[id]/route.js" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/app/api/products/[id]/gallery/route.js" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/app/api/products/[id]/route.js" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/app/api/products/route.js" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/app/api/products/slug/[slug]/route.js" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/app/api/subCategories/[id]/route.js" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/app/api/subCategories/route.js" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/app/api/subCategories/slug/[slug]/route.js" dialect="GenericSQL" />
     <file url="file://$PROJECT_DIR$/app/api/users/admin/login/route.js" dialect="GenericSQL" />
     <file url="file://$PROJECT_DIR$/app/api/users/admin/register/route.js" dialect="GenericSQL" />
     <file url="file://$PROJECT_DIR$/lib/utils/auth.js" dialect="GenericSQL" />

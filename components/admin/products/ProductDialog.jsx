@@ -26,15 +26,13 @@ function ProductDialog({product, category, subCategory}) {
     const [selectedCategoryId, setSelectedCategoryId] = useState("")
     const [galleryImages, setGalleryImages] = useState([])
     const [loading, setLoading] = useState(false)
-    const [isDataLoaded, setIsDataLoaded] = useState(false) // Add this state
     const router = useRouter();
 
     useEffect(() => {
         if (product) {
             console.log("product : ", product);
             console.log("product specification : ", product.specification);
-
-            const newFormData = {
+            setFormData({
                 name: product.name || "",
                 description: product.description || "",
                 shortDescription: product.shortDescription || "",
@@ -47,12 +45,8 @@ function ProductDialog({product, category, subCategory}) {
                 isStock: product.isStock || true,
                 isSelling: product.isSelling || true,
                 specification: product.specification || "",
-            }
-
-            setFormData(newFormData)
-            setIsDataLoaded(true) // Set data as loaded
-            console.log("form data when edit product : ", newFormData)
-
+            })
+            console.log("form data when edit product : ", formData)
             // Fetch gallery images for existing product
             if (product.id) {
                 fetchGalleryImages(product.id)
@@ -73,7 +67,6 @@ function ProductDialog({product, category, subCategory}) {
                 specification: "",
                 galleryImages: galleryImages,
             })
-            setIsDataLoaded(true) // Set data as loaded for new product
         }
     }, [product])
 
@@ -183,11 +176,6 @@ function ProductDialog({product, category, subCategory}) {
     }
 
     if (!open) return null
-
-    // Don't render the SpecificationEditor until data is loaded
-    if (!isDataLoaded) {
-        return <div>Loading...</div>
-    }
 
     return (
         <div className="p-6">
@@ -392,7 +380,6 @@ function ProductDialog({product, category, subCategory}) {
                             Specifications
                         </label>
                         <SpecificationEditor
-                            key={`spec-${product?.id || 'new'}-${formData.specification}`} // Add key to force re-render
                             specifications={formData.specification}
                             onChange={(specs) => setFormData({...formData, specification: specs})}
                         />
