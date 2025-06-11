@@ -3,13 +3,13 @@ import React, {use, useEffect, useState} from 'react';
 import SubCategoryDialog from "@/components/admin/categories/SubCategoryDialog";
 
 function Page({params}) {
-    const {slug} = use(params);
+    const {id} = use(params);
     const [category, setCategory] = useState(null);
 
     useEffect(() => {
         const fetchCategory = async () => {
             try {
-                const response = await fetch(`/api/subCategories/slug/${slug}`);
+                const response = await fetch(`/api/subCategories/${id}`);
                 if (!response.ok) throw new Error("Failed to fetch");
 
                 const data = await response.json();
@@ -20,7 +20,7 @@ function Page({params}) {
         };
 
         fetchCategory();
-    }, [slug]);
+    }, [id]);
 
     return (
         <div>

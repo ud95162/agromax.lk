@@ -11,9 +11,11 @@ function SubCategoryDialog({category}) {
         imageUrl: "",
         isActive: true,
         categoryId: null,
+        subCategoryId: null,
     })
     const [loading, setLoading] = useState(false)
     const [categories, setCategories] = useState([])
+    const [subCategories, setSubCategories] = useState([])
 
     const router = useRouter();
 
@@ -25,6 +27,7 @@ function SubCategoryDialog({category}) {
                 imageUrl: category.imageUrl || "",
                 isActive: category.isActive !== undefined ? category.isActive : true,
                 categoryId: category.categoryId || null,
+                subCategoryId: category.subCategoryId || null,
             })
         } else {
             setFormData({
@@ -32,12 +35,14 @@ function SubCategoryDialog({category}) {
                 imageUrl: "",
                 isActive: true,
                 categoryId: null,
+                subCategoryId: null,
             })
         }
     }, [category])
 
     useEffect(() => {
         fetchCategories()
+        fetchSubCategories()
     }, [])
 
     const fetchCategories = async () => {
@@ -54,6 +59,60 @@ function SubCategoryDialog({category}) {
             setCategories([])
         }
     }
+
+    const fetchSubCategories = async () => {
+        try {
+            const response = await fetch("/api/subCategories", {
+                method: "GET",
+            })
+            const json = await response.json();
+            const data = json.data;
+            setSubCategories(Array.isArray(data) ? data : [])
+        } catch (error) {
+            console.error("Error fetching categories:", error)
+            toast.error("Failed to load categories. Please refresh the page.")
+            setSubCategories([])
+        }
+    }
+
+    // Handle subcategory selection change
+    const handleSubCategoryChange = (e) => {
+        const selectedSubCategoryId = e.target.value ? parseInt(e.target.value) : null;
+
+        if (selectedSubCategoryId === -1) {
+            // Remove subcategory option selected
+            setFormData({
+                ...formData,
+                subCategoryId: null,
+                categoryId: null
+            });
+        } else if (selectedSubCategoryId) {
+            // Find the selected subcategory and get its parent category
+            const selectedSubCategory = subCategories.find(sub => sub.id === selectedSubCategoryId);
+            if (selectedSubCategory) {
+                setFormData({
+                    ...formData,
+                    subCategoryId: selectedSubCategoryId,
+                    categoryId: selectedSubCategory.categoryId
+                });
+            }
+        } else {
+            // No subcategory selected
+            setFormData({
+                ...formData,
+                subCategoryId: null
+            });
+        }
+    };
+
+    // Handle category selection change
+    const handleCategoryChange = (e) => {
+        const selectedCategoryId = e.target.value ? parseInt(e.target.value) : null;
+        setFormData({
+            ...formData,
+            categoryId: selectedCategoryId
+        });
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -109,6 +168,10 @@ function SubCategoryDialog({category}) {
         }
     }
 
+    const getCategoryName = (id) =>{
+        const categoryToFind = categories.find(category => category.id === id)
+        return categoryToFind ? categoryToFind.name : null
+    }
 
     return (
         <div className="p-6">
@@ -143,14 +206,41 @@ function SubCategoryDialog({category}) {
                             </div>
 
                             <div className="space-y-1">
+                                <label htmlFor="subCategoryId" className="block text-sm font-medium text-gray-700">
+                                    Select Sub-Category
+                                </label>
+                                <select
+                                    id="subCategoryId"
+                                    value={formData.subCategoryId || ""}
+                                    onChange={handleSubCategoryChange}
+                                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                >
+                                    <option value="">Select a sub-category</option>
+                                    {(subCategories.filter(category => category.subCategoryId === null)).map((cat) => (
+                                        <option key={cat.id} value={cat.id}>
+                                            {`${getCategoryName(cat.categoryId)} >`}   {cat.name}
+                                        </option>
+                                    ))}
+                                    {formData.subCategoryId && (
+                                        <option value={-1} className="text-red-600">
+                                            Remove selected subcategory
+                                        </option>
+                                    )}
+                                </select>
+                            </div>
+
+                            <div className="space-y-1">
                                 <label htmlFor="categoryId" className="block text-sm font-medium text-gray-700">
                                     Select Category
                                 </label>
                                 <select
                                     id="categoryId"
                                     value={formData.categoryId || ""}
-                                    onChange={(e) => setFormData({...formData, categoryId: e.target.value ? parseInt(e.target.value) : null})}
-                                    className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    onChange={handleCategoryChange}
+                                    className={`w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                                        formData.subCategoryId ? 'bg-gray-100 cursor-not-allowed' : ''
+                                    }`}
+                                    disabled={!!formData.subCategoryId}
                                     required
                                 >
                                     <option value="">Select a category</option>
@@ -160,6 +250,11 @@ function SubCategoryDialog({category}) {
                                         </option>
                                     ))}
                                 </select>
+                                {formData.subCategoryId && (
+                                    <p className="text-xs text-gray-500 mt-1">
+                                        Category is automatically selected based on the chosen subcategory
+                                    </p>
+                                )}
                             </div>
 
                             {/* Active Checkbox */}

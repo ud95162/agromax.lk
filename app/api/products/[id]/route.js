@@ -1,4 +1,4 @@
-//api/products/[id]/route.js
+//api/products/[slug]/route.js
 
 import {executeQuery} from "@/lib/db";
 import {extractToken, isAdmin} from "@/lib/utils/auth";

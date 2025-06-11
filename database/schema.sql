@@ -33,11 +33,12 @@ CREATE TABLE IF NOT EXISTS subCategories (
                                              name VARCHAR(255) NOT NULL,
     categoryId INT,
     isActive BOOLEAN DEFAULT TRUE,
-    slug VARCHAR(255) NOT NULL,
     imageUrl VARCHAR(255),
+    subCategoryId  INT,
     createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (categoryId) REFERENCES categories(id) ON DELETE CASCADE
+    FOREIGN KEY (categoryId) REFERENCES categories(id) ON DELETE CASCADE,
+    FOREIGN KEY (subCategoryId) REFERENCES subCategories(id) ON DELETE SET NULL
     );
 
 -- PRODUCTS
@@ -56,6 +57,9 @@ CREATE TABLE IF NOT EXISTS products (
     imageUrl VARCHAR(255),
     regularPrice DECIMAL(10, 2) NOT NULL,
     discountPrice DECIMAL(10, 2),
+    warranty VARCHAR(255),
+    code VARCHAR(255),
+    sku VARCHAR(255),
     createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (subCategoryId) REFERENCES subCategories(id) ON DELETE CASCADE

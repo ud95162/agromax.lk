@@ -21,6 +21,9 @@ function ProductDialog({product, category, subCategory}) {
         isStock: true,
         isSelling: true,
         specification: "",
+        warranty: "",
+        code:"",
+        sku:"",
     })
     const [categories, setCategories] = useState([])
     const [subcategories, setSubcategories] = useState([])
@@ -46,6 +49,9 @@ function ProductDialog({product, category, subCategory}) {
                 isStock: product.isStock || true,
                 isSelling: product.isSelling || true,
                 specification: product.specification || "",
+                warranty: product.warranty || "",
+                code: product.code || "",
+                sku: product.sku || "",
             })
             console.log("form data when edit product : ", formData)
             // Fetch gallery images for existing product
@@ -67,6 +73,9 @@ function ProductDialog({product, category, subCategory}) {
                 isSelling: true,
                 specification: "",
                 galleryImages: galleryImages,
+                warranty: "",
+                code: "",
+                sku: "",
             })
         }
     }, [product])
@@ -346,6 +355,31 @@ function ProductDialog({product, category, subCategory}) {
                                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical"
                                 />
                             </div>
+                            <div className="space-y-2">
+                                <label htmlFor="warranty" className="block text-sm font-medium text-gray-700">
+                                    Warranty
+                                </label>
+                                <input
+                                    id="warranty"
+                                    type="text"
+                                    value={formData.warranty}
+                                    onChange={(e) => setFormData({...formData, warranty: e.target.value})}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <label htmlFor="code" className="block text-sm font-medium text-gray-700">
+                                    Product Code *
+                                </label>
+                                <input
+                                    id="code"
+                                    type="text"
+                                    value={formData.code}
+                                    onChange={(e) => setFormData({...formData, code: e.target.value})}
+                                    required
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
+                            </div>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-10">
                                 <div className="flex items-center space-x-2">
                                     <input
@@ -443,6 +477,19 @@ function ProductDialog({product, category, subCategory}) {
                                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical"
                                 />
                             </div>
+                            <div className="space-y-2">
+                                <label htmlFor="sku" className="block text-sm font-medium text-gray-700">
+                                    SKU
+                                </label>
+                                <input
+                                    id="sku"
+                                    type="text"
+                                    value={formData.sku}
+                                    onChange={(e) => setFormData({...formData, sku: e.target.value})}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                />
+                            </div>
+
                         </div>
                     </div>
                     <div className="flex flex-row gap-4 mt-15">

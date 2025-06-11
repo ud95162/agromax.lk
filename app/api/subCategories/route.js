@@ -9,7 +9,7 @@ export async function POST(request){
         await isAdmin(token);
 
         const body = await request.json();
-        const { name, imageUrl, isActive = true, categoryId } = body;
+        const { name, imageUrl, isActive = true, categoryId, subCategoryId } = body;
 
         if (!name || !categoryId) {
             return Response.json({
@@ -18,20 +18,8 @@ export async function POST(request){
             }, { status: 400 });
         }
 
-        const existingSubCategory = await executeQuery({
-            query: 'SELECT id FROM subCategories WHERE name = ?',
-            values: [name]
-        });
-
-        if (existingSubCategory.length > 0) {
-            return Response.json({
-                success: false,
-                message: 'Category with this slug already exists'
-            }, { status: 409 });
-        }
-
         const category = await executeQuery({
-            query: 'SELECT id FROM categories WHERE id = ?',
+            query: 'SELECT id, slug FROM categories WHERE id = ?',
             values: [categoryId]
         })
 
@@ -42,12 +30,23 @@ export async function POST(request){
             }, { status: 409 });
         }
 
-        const slug = name.toLowerCase().replace(/\s+/g, "-");
+        if(subCategoryId) {
+            const subCategory = await executeQuery({
+                query: 'SELECT id, slug FROM subcategories WHERE id = ?',
+                values: [subCategoryId]
+            })
 
+            if (!subCategory.length > 0) {
+                return Response.json({
+                    success: false,
+                    message: 'Sub-category does not exist'
+                }, { status: 409 });
+            }
+        }
         const result = await executeQuery({
-            query: `INSERT INTO subCategories (name, categoryId, slug, imageUrl, isActive, createdAt, updatedAt)
-              VALUES (?, ?, ?, ?, ?, NOW(), NOW())`,
-            values: [name, categoryId, slug, imageUrl || null, isActive]
+            query: `INSERT INTO subCategories (name, categoryId, imageUrl, isActive, createdAt, updatedAt, subCategoryId )
+              VALUES (?, ?, ?, ?, NOW(), NOW(), ?)`,
+            values: [name, categoryId, imageUrl || null, isActive, subCategoryId]
         });
 
         const newSubCategory = await executeQuery({

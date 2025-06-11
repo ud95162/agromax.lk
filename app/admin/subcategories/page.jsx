@@ -57,7 +57,7 @@ function SubCategories() {
     }
 
     const handleEditCategory = (category) => {
-        router.push(`/admin/edit-sub-category/${category.slug}`)
+        router.push(`/admin/edit-sub-category/${category.id}`)
     }
 
     const handleDeleteClick = (category) => {
@@ -121,6 +121,17 @@ function SubCategories() {
             console.error("Error fetching category:", error);
             toast.error(`Failed to load category information for ID: ${id}`)
             return 'Unknown'
+        }
+    }
+
+    const findSubCategory = (id) => {
+        try {
+            const subCategory = subCategories.filter((subCategory) => subCategory.id === id)
+            console.log("subCategory", subCategory)
+            return subCategory[0].name
+        }
+        catch (error) {
+            console.error("Error fetching subcategory:", error);
         }
     }
 
@@ -195,7 +206,7 @@ function SubCategories() {
                                 <td className="px-6 py-4 text-center">
                                     <div
                                         className="text-sm font-medium text-gray-900 group-hover:text-gray-700 transition-colors duration-200">
-                                        {category.name}
+                                        {category.subCategoryId ? `${findSubCategory(category.subCategoryId)} > ` : ""} {category.name}
                                     </div>
                                 </td>
                                 <td className="px-6 py-4 text-center">
