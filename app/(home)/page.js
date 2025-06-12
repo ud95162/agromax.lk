@@ -9,7 +9,7 @@ import {Toaster} from "react-hot-toast";
 function Home() {
     return (
         <div>
-            <Toaster />
+            <Toaster position="top-right" />
             <HeroSection/>
             <SolutionSection/>
             <IndustriesSection/>

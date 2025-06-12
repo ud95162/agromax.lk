@@ -11,6 +11,8 @@ export default function HomeLayout({ children }) {
     const isAdminRoute = pathname.startsWith("/admin");
     return (
         <div className="w-full ">
+            <Toaster position="top-right" />
+
             {!isAdminRoute && <Header />}
             <main>{children}</main>
             {!isAdminRoute && (

@@ -1,43 +1,101 @@
 "use client"
-import React, { useEffect, useState } from 'react';
-import { useParams, useRouter } from "next/navigation";
-import { BiChevronLeft } from "react-icons/bi";
+import React, {useEffect, useState} from 'react';
+import {useParams, useRouter} from "next/navigation";
+import {BiChevronLeft} from "react-icons/bi";
 import Image from "next/image";
+import SpecificationTable from "@/components/SpecificationTable";
+import ProductCard from "@/components/ProductCard";
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
+import {faSquareMinus, faSquarePlus} from '@fortawesome/free-regular-svg-icons';
+import {toast} from "react-hot-toast";
+import Checkout from "@/components/Checkout";
+
 
 function Product() {
-    const { slug } = useParams();
+    const {slug} = useParams();
     const [product, setProduct] = useState(null);
     const [category, setCategory] = useState(null);
+    const [subcategory, setSubcategory] = useState(null);
+    const [sub2category, setSub2category] = useState(null);
     const [imageError, setImageError] = useState(false);
+    const [relatedProducts, setRelatedProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [relatedLoading, setRelatedLoading] = useState(true);
+    const [quantity, setQuantity] = useState(1);
+    const [toggleCheckout, setToggleCheckout] = useState(false);
     const router = useRouter();
+
+    const incrementQuantity = () => {
+        setQuantity(prev => prev + 1);
+    };
+
+    const decrementQuantity = () => {
+        if (quantity > 1) {
+            setQuantity(prev => prev - 1);
+        }
+    };
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const productRes = await fetch(`/api/products/slug/${slug}`);
-                const productData = await productRes.json();
-                setProduct(productData.data);
+                setLoading(true);
+                const res = await fetch(`/api/products/slug/${slug}`);
+                const data = await res.json();
+                setProduct(data.product);
+                setCategory(data.category);
+                setSubcategory(data.subcategory);
+                setSub2category(data.sub2category);
+                setRelatedProducts(data.relatedProducts);
 
-                const categoryRes = await fetch(`/api/subCategories/${productData.data.subCategoryId}/getCategory`);
-                const categoryData = await categoryRes.json();
-                setCategory(categoryData.data);
+                setRelatedLoading(false);
+                setLoading(false);
             } catch (e) {
                 console.error(e);
+                setLoading(false);
+                setRelatedLoading(false);
             }
         };
 
         fetchData();
     }, [slug]);
 
-    useEffect(() => {
-        if (product) {
-            console.log("product : ", product);
+    const addToCart = () => {
+        console.log("Adding to cart...");
+        const cartItem = {
+            id: product.id,         // Unique product identifier
+            name: product.name,
+            price: product.discountPrice ? product.discountPrice : product.regularPrice,
+            imageUrl: product.imageUrl,
+            quantity: quantity,    // From your quantity state
+            addedAt: new Date().toISOString(),
+        };
+
+        const existingCart = JSON.parse(localStorage.getItem('cart')) || [];
+        const existingItemIndex = existingCart.findIndex(item => item.id === product.id);
+
+        if (existingItemIndex !== -1) {
+            existingCart[existingItemIndex].quantity += quantity;
+        } else {
+            existingCart.push(cartItem);
         }
-    }, [product]);
+
+        localStorage.setItem('cart', JSON.stringify(existingCart));
+
+        toast.success(`${quantity} ${product.name} added to cart!`);
+    }
+
+    if (loading) {
+        return (
+            <div
+                className="mt-[103px] px-[48px] text-center text-[18px] font-medium h-[80vh] flex items-center justify-center">
+                Loading product details...
+            </div>
+        );
+    }
 
     return (
-        <div className={"mt-[103px] px-[16px]"}>
-            <div className={"mt-[16px] px-[16px]"}>
+        <div className={"mt-[103px] px-[48px]"}>
+            <div className={"mt-[16px] "}>
                 {category && (
                     <div
                         className="flex flex-row items-center gap-[4px] text-[14px] font-medium roboto-text text-[#049047] cursor-pointer"
@@ -45,13 +103,13 @@ function Product() {
                             router.push(`/products/${category.slug}`)
                         }}
                     >
-                        <BiChevronLeft className="w-[18px] h-[22px]" />
+                        <BiChevronLeft className="w-[18px] h-[22px]"/>
                         Go Back
                     </div>
                 )}
             </div>
             {product && (
-                <div className="flex flex-row gap-[24px] mt-[20px] mx-[64px]">
+                <div className="flex flex-row justify-center gap-[24px] mt-[20px]">
                     {/*left*/}
                     <div className="w-[30%]">
                         <div className="relative w-[320px] h-[320px] mx-auto mb-[48px]">
@@ -79,31 +137,125 @@ function Product() {
                         </div>
                         <div className="poppins-text font-semibold text-[32px] tracking-widest">
                             Rs. {product.discountPrice
-                            ? product.discountPrice.toLocaleString('en-LK', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
-                            : product.regularPrice.toLocaleString('en-LK', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
+                            ? product.discountPrice.toLocaleString('en-LK', {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 0
+                            })
+                            : product.regularPrice.toLocaleString('en-LK', {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 0
+                            })}
                         </div>
-                        <div className="bg-[#097E41] py-4 text-center font-medium text-[16px] text-[white] roboto-text rounded-lg mt-[32px] hover:text-black hover:bg-[#049047] transition-colors duration-300 cursor-pointer">
-                            Buy Now
+
+                        {/* Quantity Selector */}
+                        <div className="flex items-right justify-end mt-[24px] mb-[32px] gap-[24px]">
+                            <div className="flex items-center overflow-hidden ">
+                                <button
+                                    onClick={decrementQuantity}
+                                    className={`w-[40px] h-[40px] flex items-center justify-center text-[24px] transition-colors duration-200 cursor-pointer ${quantity === 1 ? "text-gray-400" : "text-gray-600"}`}
+                                    disabled={quantity <= 1}
+                                >
+                                    <FontAwesomeIcon icon={faSquareMinus}/>
+                                </button>
+                                <div
+                                    className="w-[60px] h-[40px] flex items-center justify-center text-[24px]  border-none outline-none text-center poppins-text">
+                                    {quantity}
+                                </div>
+                                <button
+                                    onClick={incrementQuantity}
+                                    className="w-[40px] h-[40px] flex items-center justify-center text-[24px] text-gray-600 transition-colors duration-200 cursor-pointer"
+                                >
+                                    <FontAwesomeIcon icon={faSquarePlus}/>
+                                </button>
+                            </div>
                         </div>
-                        <div className="mt-[48px] py-4 text-center font-medium text-[16px] text-[#049047] roboto-text rounded-lg mt-[32px] border border-[#049047] cursor-pointer">
+
+                        <div className="flex flex-row justify-between gap-2 mt-[32px]">
+                            <div
+                                className="flex-1 bg-[#097E41] py-4 text-center font-medium text-[16px] text-white roboto-text rounded-lg hover:text-black hover:bg-[#049047] transition-colors duration-300 cursor-pointer"
+                                onClick={addToCart}
+                            >
+                                Add to Cart
+                            </div>
+                            <div
+                                className="flex-1 bg-[#097E41] py-4 text-center font-medium text-[16px] text-white roboto-text rounded-lg hover:text-black hover:bg-[#049047] transition-colors duration-300 cursor-pointer"
+                                onClick={() => setToggleCheckout(true)}
+                            >
+                                Buy Now
+                            </div>
+                        </div>
+
+                        <div
+                            className="mt-[48px] py-4 text-center font-medium text-[16px] text-[#049047] roboto-text rounded-lg mt-[32px] border border-[#049047] cursor-pointer hover:bg-white transition-colors duration-200">
                             Compare
                         </div>
                     </div>
 
                     {/*right*/}
-                    <div>
+                    <div className="w-fit ml-10">
                         <div className="font-semibold text-[32px] poppins-text tracking-wide mb-[24px]">
                             {product.name} <br/> {product.shortDescription}
                         </div>
                         <div className="uppercase font-semibold text-[24px] tracking-wide poppins-text text-[#606060]">
                             Product code: {product.code}
                         </div>
-                        <div className="uppercase font-semibold text-[18px] tracking-wider ml-[64px] mt-[64px]">
-                            Specifications
+                        <SpecificationTable specifications={product.specification}/>
+                        <div className="mt-[42px] poppins-text font-semibold text-[18px] tracking-wider uppercase">
+                            {product.warranty}
+                        </div>
+                        <div className="mt-[28px] text-[16px] tracking-widest">
+                            <p className="uppercase leading-loose">sku: {product.sku}</p>
+                            {category && subcategory && (
+                                <p>
+                                    Categories: {category.name}, {subcategory.name}
+                                    {sub2category && `, ${sub2category.name}`}
+                                </p>
+                            )}
                         </div>
                     </div>
                 </div>
             )}
+
+            {toggleCheckout && (
+                <div className="relative p-10 mt-13 mx-10 rounded-lg bg-white shadow overflow-hidden">
+                    {/* Close button */}
+                    <button
+                        className="absolute top-4 right-4 text-gray-500 hover:text-black text-2xl font-bold cursor-pointer"
+                        onClick={() => setToggleCheckout(false)}
+                    >
+                        &times;
+                    </button>
+
+                    <Checkout
+                        product={product}
+                        quantity={quantity}
+                        isCart={false}
+                        onOrderSuccess={() => setToggleCheckout(false)}
+                    />
+                </div>
+            )}
+
+            <div className="mt-[100px] mb-[78px]">
+                <div
+                    className="uppercase font-semibold text-[24px] tracking-wide mb-[42px] poppins-text text-[#606060]">
+                    related products
+                </div>
+                {relatedLoading ? (
+                    <div className="text-center text-[16px] font-medium text-gray-500">
+                        Loading related products...
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-4 gap-[48px]">
+                        {relatedProducts.map(item => (
+                            item.id !== product.id && (
+                                <div key={item.id} className="flex justify-center">
+                                    <ProductCard product={item}/>
+                                </div>
+                            )
+                        ))}
+                    </div>
+                )}
+            </div>
         </div>
     );
 }

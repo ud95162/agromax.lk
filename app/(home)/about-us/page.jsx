@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 
 function AboutUs() {
     return (
@@ -27,6 +28,64 @@ function AboutUs() {
                     exceed expectations and set new industry benchmarks. Join us on our journey as
                     we redefine water-pumping solutions and elevate industry standards.
                 </p>
+
+                <div className="poppins-text font-semibold text-[40px] tracking-wide uppercase mt-[64px]">
+                    Why Agromax
+                </div>
+                <div className="flex flex-row justify-around gap-[180px]">
+                    <div>
+                        <div>
+                            <Image
+                                src="/about-us-1.png"
+                                width={100}
+                                height={100}
+                                alt={"About us"}
+                            />
+                        </div>
+                        <div className="roboto-text text-[20px] text-center text-[#606060]">
+                            Fast Delivery
+                        </div>
+                    </div>
+                    <div>
+                        <div>
+                            <Image
+                                src="/about-us-2.png"
+                                width={100}
+                                height={100}
+                                alt={"About us"}
+                            />
+                        </div>
+                        <div className="roboto-text text-[20px] text-center text-[#606060]">
+                            High Quality
+                        </div>
+                    </div>
+                    <div>
+                        <div>
+                            <Image
+                                src="/about-us-3.png"
+                                width={100}
+                                height={100}
+                                alt={"About us"}
+                            />
+                        </div>
+                        <div className="roboto-text text-[20px] text-center text-[#606060]">
+                            5 Year Waranty
+                        </div>
+                    </div>
+                    <div>
+                        <div>
+                            <Image
+                                src="/about-us-4.png"
+                                width={100}
+                                height={100}
+                                alt={"About us"}
+                            />
+                        </div>
+                        <div className="roboto-text text-[20px] text-center text-[#606060]">
+                            Customer Care
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     );

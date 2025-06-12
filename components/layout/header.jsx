@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import HomeNav from "@/components/home/HomeNav";
 import Button from "@/components/Button";
+import '@fortawesome/fontawesome-free/css/all.min.css';
 
 function Header() {
     const pathname = usePathname();
@@ -36,7 +37,16 @@ function Header() {
                 <HomeNav navigation='/contact' isCurrent={pathname === '/contact'} text='Contact us' />
             </div>
 
-            <Button text="Call Us" onClick={() => {}} />
+            <div className="flex items-center gap-[100px]">
+                {/* Cart icon */}
+                <Link href="/cart" className="h-[20px] w-[20px]">
+                    <i className="fa-solid fa-cart-shopping text-[20px] cursor-pointer text-[#097E41] hover:text-[#049047] transition-all "></i>
+                </Link>
+
+                {/* Call Us button */}
+                <Button text="Call Us" onClick={() => {}} />
+            </div>
+
         </div>
     );
 }

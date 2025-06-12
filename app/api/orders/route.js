@@ -1,131 +1,118 @@
 //api/orders/route.js
 
 import {executeQuery} from "@/lib/db";
-import {extractToken, isAdmin} from "@/lib/utils/auth";
+
+import { getConnection } from '@/lib/db'; // Update this based on your db connection setup
 
 export async function POST(request) {
+    const connection = await getConnection(); // getConnection should return a single DB connection
+    await connection.beginTransaction();
+
     try {
         const body = await request.json();
 
         const {
             userId,
-            productId,
             paymentMethod,
-            email,
-            shippingName,
-            shippingAddress,
-            shippingPhone,
             billingName,
             billingAddress,
             billingPhone,
-            shipping = 0
+            shippingName,
+            shippingAddress,
+            shippingPhone,
+            sameAsBilling,
+            totalPrice,
+            paymentStatus,
+            orderStatus,
+            orderItems,
+            isCart,
+            email,
+            qty,
         } = body;
 
-        // ✅ Validate required fields
-        if (!productId || !shippingAddress || !shippingPhone || !paymentMethod || !email) {
-            return Response.json({
-                success: false,
-                message: "Missing required fields"
-            }, { status: 400 });
+        if (!shippingAddress || !shippingPhone || !paymentMethod || !email) {
+            return Response.json({ success: false, message: "Missing required fields" }, { status: 400 });
         }
 
-        // ✅ Check if product exists and get stock info
-        const productResult = await executeQuery({
-            query: "SELECT * FROM products WHERE id = ?",
-            values: [productId]
-        });
+        // Insert order
+        const [orderResult] = await connection.execute(`
+            INSERT INTO orders (userId, totalPrice, paymentMethod, paymentStatus, orderStatus,
+                                shippingName, shippingAddress, shippingPhone,
+                                billingName, billingAddress, billingPhone, email)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `, [
+            userId || null,
+            parseFloat(totalPrice),
+            paymentMethod,
+            paymentStatus,
+            orderStatus,
+            shippingName || null,
+            shippingAddress || null,
+            shippingPhone || null,
+            billingName || null,
+            billingAddress || null,
+            billingPhone || null,
+            email || null
+        ]);
 
-        if (productResult.length === 0) {
-            return Response.json({
-                success: false,
-                message: "Product not found"
-            }, { status: 404 });
+        const orderId = orderResult.insertId;
+        const itemsToSave = [];
+
+        for (const item of orderItems) {
+            const [products] = await connection.execute(
+                "SELECT * FROM products WHERE id = ?",
+                [item.id]
+            );
+
+            if (products.length === 0) {
+                await connection.rollback();
+                return Response.json({ success: false, message: "Product not found" }, { status: 404 });
+            }
+
+            const product = products[0];
+            const quantity = isCart ? item.quantity : qty;
+            const price = isCart ? item.price : (item.discountPrice || item.regularPrice);
+
+            if (product.isStock && product.stock >= quantity) {
+                await connection.execute(
+                    "UPDATE products SET stock = ? WHERE id = ?",
+                    [product.stock - quantity, product.id]
+                );
+            } else {
+                await connection.rollback();
+                return Response.json({
+                    success: false,
+                    message: `Insufficient stock for product: ${item.name}`
+                }, { status: 400 });
+            }
+
+            itemsToSave.push([orderId, item.id, quantity, price]);
         }
 
-        const product = productResult[0];
-
-        // ✅ Check stock availability
-        const availableStock = product.stock > 0 || product.isStock === 1;
-        if (!availableStock) {
-            return Response.json({
-                success: false,
-                message: "Product is out of stock"
-            }, { status: 400 });
+        for (const item of itemsToSave) {
+            await connection.execute(
+                "INSERT INTO order_items (orderId, productId, quantity, price) VALUES (?, ?, ?, ?)",
+                item
+            );
         }
 
-        const regularPrice = parseFloat(product.regularPrice);
-        const discountPrice = product.discountPrice !== null ? parseFloat(product.discountPrice) : null;
-        const shippingCost = parseFloat(shipping);
-
-        const basePrice = discountPrice !== null && discountPrice > 0
-            ? discountPrice
-            : regularPrice;
-
-        const totalPrice = basePrice + shippingCost;
-
-        console.log("Total price : ", totalPrice.toFixed(2)); // Optional: to format nicely
-
-
-        const now = new Date();
-
-        // ✅ Insert order with new structure
-        const insertQuery = `
-            INSERT INTO orders (
-                userId, productId,
-                totalPrice, paymentMethod, paymentStatus, orderStatus,
-                shippingName, shippingAddress, shippingPhone,
-                billingName, billingAddress, billingPhone,
-                createdAt, updatedAt
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `;
-
-        const insertResult = await executeQuery({
-            query: insertQuery,
-            values: [
-                userId || null,
-                productId,
-                parseFloat(totalPrice),
-                paymentMethod,
-                'pending',
-                'pending',
-                shippingName || null,
-                shippingAddress || null,
-                shippingPhone || null,
-                billingName || null,
-                billingAddress || null,
-                billingPhone || null,
-                now,
-                now
-            ]
-        });
-
-        // ✅ Reduce product stock
-        if (product.stock > 0) {
-            await executeQuery({
-                query: "UPDATE products SET stock = stock - 1 WHERE id = ?",
-                values: [productId]
-            });
-        }
-
-        // ✅ Return created order
-        const createdOrder = await executeQuery({
-            query: "SELECT * FROM orders WHERE id = ?",
-            values: [insertResult.insertId]
-        });
+        await connection.commit();
 
         return Response.json({
             success: true,
             message: "Order placed successfully",
-            order: createdOrder[0]
         }, { status: 201 });
 
     } catch (error) {
-        console.error("POST Order Error:", error);
+        await connection.rollback();
+        console.error("Transaction Failed:", error);
         return Response.json({
             success: false,
             message: "Failed to place order",
             error: error.message
         }, { status: 500 });
+    } finally {
+        connection.release(); // Always release the connection back to the pool
     }
 }
 
