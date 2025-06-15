@@ -3,6 +3,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {ArrowLeft, CreditCard, Minus, Plus, ShoppingBag, Trash2} from 'lucide-react';
 import {useRouter} from "next/navigation";
 import Checkout from "@/components/Checkout";
+import {toast} from "react-hot-toast";
 
 function Cart() {
     const [cartItems, setCartItems] = useState([]);
@@ -12,41 +13,160 @@ function Cart() {
     const router = useRouter();
     const checkoutRef = useRef(null);
 
-
-    // Load cart items from localStorage on component mount
+    // Load carts items from localStorage on component mount
     useEffect(() => {
-        const savedCart = JSON.parse(localStorage.getItem('cart')) || [];
-        console.log('Loading cart from localStorage:', savedCart);
-        setCartItems(savedCart);
-        setIsInitialized(true);
+        const fetchCart = async () => {
+            const token = localStorage.getItem('authToken');
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            if (!token || !user) {
+                const savedCart = JSON.parse(localStorage.getItem('carts')) || [];
+                console.log('Loading carts from localStorage:', savedCart);
+                setCartItems(savedCart);
+            } else {
+                try {
+                    const response = await fetch(`/api/carts?userId=${user.id}`);
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        data.cartItems.forEach(item => {
+                            item.price = item.discountprice ? item.discountprice : item.regularprice;
+                        });
+                        setCartItems(data.cartItems);
+                    } else {
+                        console.error("Failed to fetch from server:", data.error);
+                    }
+                } catch (error) {
+                    console.error("Fetch error:", error);
+                }
+            }
+            setIsInitialized(true);
+        };
+
+        fetchCart();
     }, []);
 
-    // Save cart to localStorage whenever cartItems changes (but not on initial load)
+    // Save carts to localStorage whenever cartItems changes (but not on initial load)
     useEffect(() => {
-        if (isInitialized) {
-            console.log('Saving cart to localStorage:', cartItems);
-            localStorage.setItem('cart', JSON.stringify(cartItems));
+        const token = localStorage.getItem('authToken');
+        if (isInitialized && !token) {
+            console.log('Saving carts to localStorage:', cartItems);
+            localStorage.setItem('carts', JSON.stringify(cartItems));
         }
     }, [cartItems, isInitialized]);
 
     // Update quantity of a specific item
-    const updateQuantity = (id, newQuantity) => {
+    const updateQuantity = async (id, newQuantity, productId) => {
         if (newQuantity < 1) return;
-        setCartItems(items =>
-            items.map(item =>
-                item.id === id ? {...item, quantity: newQuantity} : item
-            )
-        );
+        const token = localStorage.getItem('authToken');
+
+        if (!token) {
+            setCartItems(items =>
+                items.map(item =>
+                    item.id === id ? {...item, quantity: newQuantity} : item
+                )
+            );
+        } else {
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            try {
+                const response = await fetch(`/api/carts`, {
+                    method: "PUT",
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        userId: user.id,
+                        productId: productId,
+                        newQuantity: newQuantity,
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Update local state immediately after successful server update
+                    setCartItems(items =>
+                        items.map(item =>
+                            item.id === id ? {...item, quantity: newQuantity} : item
+                        )
+                    );
+                    toast.success(data.message);
+                } else {
+                    toast.error(data.error);
+                }
+            } catch (error) {
+                console.error("Update quantity error:", error);
+                toast.error("Failed to update quantity");
+            }
+        }
     };
 
-    // Remove item from cart
-    const removeItem = (id) => {
-        setCartItems(items => items.filter(item => item.id !== id));
+    // Remove item from carts
+    const removeItem = async (id, productId) => {
+        const token = localStorage.getItem('authToken');
+
+        if (!token) {
+            setCartItems(items => items.filter(item => item.id !== id));
+        } else {
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            try {
+                const response = await fetch('/api/carts', {
+                    method: "DELETE",
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        userId: user.id,
+                        productId: productId,
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Update local state immediately after successful server removal
+                    setCartItems(items => items.filter(item => item.id !== id));
+                    toast.success(data.message);
+                } else {
+                    toast.error(data.error);
+                }
+            } catch (error) {
+                console.error("Remove item error:", error);
+                toast.error("Failed to remove item");
+            }
+        }
     };
 
-    // Clear entire cart
-    const clearCart = () => {
-        setCartItems([]);
+    // Clear entire carts
+    const clearCart = async () => {
+        const token = localStorage.getItem('authToken');
+
+        if (!token) {
+            setCartItems([]);
+        } else {
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            try {
+                const response = await fetch(`/api/carts/${user.id}`, {
+                    method: "DELETE"
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Update local state immediately after successful server clear
+                    setCartItems([]);
+                    toast.success(data.message);
+                } else {
+                    toast.error(data.error);
+                }
+            } catch (error) {
+                console.error("Clear cart error:", error);
+                toast.error("Failed to clear cart");
+            }
+        }
     };
 
     // Calculate totals
@@ -60,8 +180,10 @@ function Cart() {
                     <h1 className="text-3xl font-bold text-gray-900 mb-8">Shopping Cart</h1>
                     <div className="bg-white rounded-2xl shadow-lg p-12 text-center">
                         <ShoppingBag className="w-24 h-24 text-gray-300 mx-auto mb-6"/>
-                        <h2 className="text-2xl font-semibold text-gray-900 mb-4">Your cart is empty</h2>
-                        <p className="text-gray-600 mb-8">Looks like you haven't added any items to your cart yet.</p>
+                        <h2 className="text-2xl font-semibold text-gray-900 mb-4">Your cart is
+                            empty</h2>
+                        <p className="text-gray-600 mb-8">Looks like you haven't added any items to
+                            your cart yet.</p>
                         <button
                             className="bg-[#097E41] hover:bg-[#049047] text-white px-8 py-3 rounded-lg font-medium transition-colors flex items-center gap-2 mx-auto"
                             onClick={() => {
@@ -102,11 +224,12 @@ function Cart() {
                             <div className="p-6 border-b border-gray-200">
                                 <div className="flex items-center justify-between">
                                     <h2 className="text-xl font-semibold text-gray-900">
-                                        Cart Items ({cartItems.reduce((sum, item) => sum + item.quantity, 0)})
+                                        Cart Items
+                                        ({cartItems.reduce((sum, item) => sum + item.quantity, 0)})
                                     </h2>
                                     <button
                                         onClick={clearCart}
-                                        className="text-red-600 hover:text-red-700 font-medium text-sm"
+                                        className="text-red-600 hover:text-red-700 font-medium text-sm cursor-pointer"
                                     >
                                         Clear Cart
                                     </button>
@@ -115,7 +238,8 @@ function Cart() {
 
                             <div className="divide-y divide-gray-200">
                                 {cartItems.map((item) => (
-                                    <div key={item.id} className="p-6 hover:bg-gray-50 transition-colors">
+                                    <div key={item.id}
+                                         className="p-6 hover:bg-gray-50 transition-colors">
                                         <div className="flex items-start gap-4">
                                             {/* Product Image */}
                                             <div
@@ -129,7 +253,8 @@ function Cart() {
                                                 ) : (
                                                     <div
                                                         className="w-full h-full bg-[#097E41] flex items-center justify-center">
-                                                        <span className="text-white font-bold text-lg">
+                                                        <span
+                                                            className="text-white font-bold text-lg">
                                                             {item.name.charAt(0)}
                                                         </span>
                                                     </div>
@@ -142,10 +267,12 @@ function Cart() {
                                                     {item.name}
                                                 </h3>
                                                 <p className="text-gray-600 text-sm mb-3">
-                                                    Added on {new Date(item.addedAt).toLocaleDateString()}
+                                                    Added
+                                                    on {new Date(item.addedAt).toLocaleDateString()}
                                                 </p>
                                                 <div className="flex items-center justify-between">
-                                                    <div className="text-2xl font-bold text-gray-900">
+                                                    <div
+                                                        className="text-2xl font-bold text-gray-900">
                                                         Rs.{(item.price * item.quantity).toFixed(2)}
                                                     </div>
                                                     <div className="text-sm text-gray-500">
@@ -156,9 +283,10 @@ function Cart() {
 
                                             {/* Quantity Controls */}
                                             <div className="flex items-center gap-3">
-                                                <div className="flex items-center bg-gray-100 rounded-lg">
+                                                <div
+                                                    className="flex items-center bg-gray-100 rounded-lg">
                                                     <button
-                                                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                                        onClick={() => updateQuantity(item.id, item.quantity - 1, item.productId)}
                                                         className="p-2 hover:bg-gray-200 rounded-l-lg transition-colors"
                                                         disabled={item.quantity <= 1}
                                                     >
@@ -169,7 +297,7 @@ function Cart() {
                                                         {item.quantity}
                                                     </span>
                                                     <button
-                                                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                                        onClick={() => updateQuantity(item.id, item.quantity + 1, item.productId)}
                                                         className="p-2 hover:bg-gray-200 rounded-r-lg transition-colors"
                                                     >
                                                         <Plus className="w-4 h-4 text-gray-600"/>
@@ -178,7 +306,7 @@ function Cart() {
 
                                                 {/* Remove Button */}
                                                 <button
-                                                    onClick={() => removeItem(item.id)}
+                                                    onClick={() => removeItem(item.id, item.productId)}
                                                     className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                                                     title="Remove item"
                                                 >
@@ -195,56 +323,23 @@ function Cart() {
                     {/* Order Summary */}
                     <div className="lg:col-span-1">
                         <div className="bg-white rounded-2xl shadow-lg p-6 sticky top-[103px]">
-                            <h2 className="text-xl font-semibold text-gray-900 mb-6">Order Summary</h2>
+                            <h2 className="text-xl font-semibold text-gray-900 mb-6">Order
+                                Summary</h2>
 
                             <div className="space-y-4 mb-6">
                                 <div className="flex justify-between text-gray-600">
                                     <span>Subtotal</span>
                                     <span>Rs.{subtotal.toFixed(2)}</span>
                                 </div>
-                                {/*<div className="flex justify-between text-gray-600">*/}
-                                {/*    <span>Tax (8%)</span>*/}
-                                {/*    <span>${tax.toFixed(2)}</span>*/}
-                                {/*</div>*/}
-                                {/*<div className="flex justify-between text-gray-600">*/}
-                                {/*    <span>Shipping</span>*/}
-                                {/*    <span>*/}
-                                {/*        {shipping === 0 ? (*/}
-                                {/*            <span className="text-green-600 font-medium">Free</span>*/}
-                                {/*        ) : (*/}
-                                {/*            `$${shipping.toFixed(2)}`*/}
-                                {/*        )}*/}
-                                {/*    </span>*/}
-                                {/*</div>*/}
-                                {/*{shipping === 0 && (*/}
-                                {/*    <div className="text-sm text-green-600 font-medium text-right">*/}
-                                {/*        🎉 Free shipping earned!*/}
-                                {/*    </div>*/}
-                                {/*)}*/}
+
                                 <div className="border-t border-gray-200 pt-4">
-                                    <div className="flex justify-between font-bold text-lg text-gray-900">
+                                    <div
+                                        className="flex justify-between font-bold text-lg text-gray-900">
                                         <span>Total</span>
                                         <span>Rs.{total.toFixed(2)}</span>
                                     </div>
                                 </div>
                             </div>
-
-                            {/* Promo Code */}
-                            {/*<div className="mb-6">*/}
-                            {/*    <label className="block text-sm font-medium text-gray-700 mb-2">*/}
-                            {/*        Promo Code*/}
-                            {/*    </label>*/}
-                            {/*    <div className="flex gap-2">*/}
-                            {/*        <input*/}
-                            {/*            type="text"*/}
-                            {/*            placeholder="Enter code"*/}
-                            {/*            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"*/}
-                            {/*        />*/}
-                            {/*        <button className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors">*/}
-                            {/*            Apply*/}
-                            {/*        </button>*/}
-                            {/*    </div>*/}
-                            {/*</div>*/}
 
                             {/* Checkout Button */}
                             <button
@@ -272,7 +367,8 @@ function Cart() {
 
                             {/* Security Badges */}
                             <div className="mt-6 pt-6 border-t border-gray-200">
-                                <div className="flex items-center justify-center gap-4 text-sm text-gray-500">
+                                <div
+                                    className="flex items-center justify-center gap-4 text-sm text-gray-500">
                                     <div className="flex items-center gap-1">
                                         🔒 SSL Secured
                                     </div>

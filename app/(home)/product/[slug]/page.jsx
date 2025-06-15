@@ -59,29 +59,57 @@ function Product() {
         fetchData();
     }, [slug]);
 
-    const addToCart = () => {
-        console.log("Adding to cart...");
-        const cartItem = {
-            id: product.id,         // Unique product identifier
-            name: product.name,
-            price: product.discountPrice ? product.discountPrice : product.regularPrice,
-            imageUrl: product.imageUrl,
-            quantity: quantity,    // From your quantity state
-            addedAt: new Date().toISOString(),
-        };
+    const addToCart = async () => {
+        const token = localStorage.getItem("authToken");
+        if (!token) {
+            console.log("Adding to carts...");
+            const cartItem = {
+                id: product.id,         // Unique product identifier
+                name: product.name,
+                price: product.discountPrice ? product.discountPrice : product.regularPrice,
+                imageUrl: product.imageUrl,
+                quantity: quantity,    // From your quantity state
+                addedAt: new Date().toISOString(),
+            };
 
-        const existingCart = JSON.parse(localStorage.getItem('cart')) || [];
-        const existingItemIndex = existingCart.findIndex(item => item.id === product.id);
+            const existingCart = JSON.parse(localStorage.getItem('carts')) || [];
+            const existingItemIndex = existingCart.findIndex(item => item.id === product.id);
 
-        if (existingItemIndex !== -1) {
-            existingCart[existingItemIndex].quantity += quantity;
+            if (existingItemIndex !== -1) {
+                existingCart[existingItemIndex].quantity += quantity;
+            } else {
+                existingCart.push(cartItem);
+            }
+
+            localStorage.setItem('carts', JSON.stringify(existingCart));
+
+            toast.success(`${quantity} ${product.name} added to cart!`);
         } else {
-            existingCart.push(cartItem);
+            localStorage.removeItem("carts");
+            const userString = localStorage.getItem('user');
+            const user = userString ? JSON.parse(userString) : null;
+            const request = {
+                userId: user.id,
+                productId: product.id,
+                quantity: quantity
+            }
+
+            const response = await fetch(`/api/carts`, {
+                method: "POST",
+                body: JSON.stringify(request),
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`,
+                },
+            })
+
+            if(response.ok){
+                const data = await response.json();
+                toast.success(data.message);            }
+            else{
+                toast.error("Failed to add to cart!");
+            }
         }
-
-        localStorage.setItem('cart', JSON.stringify(existingCart));
-
-        toast.success(`${quantity} ${product.name} added to cart!`);
     }
 
     if (loading) {
@@ -130,7 +158,8 @@ function Product() {
                                     priority
                                 />
                             ) : (
-                                <div className="w-full h-full bg-gray-200 rounded-xl flex items-center justify-center">
+                                <div
+                                    className="w-full h-full bg-gray-200 rounded-xl flex items-center justify-center">
                                     <span className="text-gray-500">Image not available</span>
                                 </div>
                             )}
@@ -148,7 +177,8 @@ function Product() {
                         </div>
 
                         {/* Quantity Selector */}
-                        <div className="flex items-right justify-end mt-[24px] mb-[32px] gap-[24px]">
+                        <div
+                            className="flex items-right justify-end mt-[24px] mb-[32px] gap-[24px]">
                             <div className="flex items-center overflow-hidden ">
                                 <button
                                     onClick={decrementQuantity}
@@ -193,14 +223,17 @@ function Product() {
 
                     {/*right*/}
                     <div className="w-fit ml-10">
-                        <div className="font-semibold text-[32px] poppins-text tracking-wide mb-[24px]">
+                        <div
+                            className="font-semibold text-[32px] poppins-text tracking-wide mb-[24px]">
                             {product.name} <br/> {product.shortDescription}
                         </div>
-                        <div className="uppercase font-semibold text-[24px] tracking-wide poppins-text text-[#606060]">
+                        <div
+                            className="uppercase font-semibold text-[24px] tracking-wide poppins-text text-[#606060]">
                             Product code: {product.code}
                         </div>
                         <SpecificationTable specifications={product.specification}/>
-                        <div className="mt-[42px] poppins-text font-semibold text-[18px] tracking-wider uppercase">
+                        <div
+                            className="mt-[42px] poppins-text font-semibold text-[18px] tracking-wider uppercase">
                             {product.warranty}
                         </div>
                         <div className="mt-[28px] text-[16px] tracking-widest">
@@ -217,7 +250,8 @@ function Product() {
             )}
 
             {toggleCheckout && (
-                <div className="relative p-10 mt-13 mx-10 rounded-lg bg-white shadow overflow-hidden">
+                <div
+                    className="relative p-10 mt-13 mx-10 rounded-lg bg-white shadow overflow-hidden">
                     {/* Close button */}
                     <button
                         className="absolute top-4 right-4 text-gray-500 hover:text-black text-2xl font-bold cursor-pointer"

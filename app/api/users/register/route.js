@@ -38,7 +38,6 @@ export async function POST(request) {
 
         // Hash password and format date
         const hashedPassword = await bcrypt.hash(requestBody.password, 8);
-        const formattedDOB = formatDateToSQL(requestBody.dateOfBirth);
 
         const result = await db.executeQuery({
             query: `
@@ -48,11 +47,10 @@ export async function POST(request) {
                                    contactNumber,
                                    address,
                                    role,
-                                   dateOfBirth,
                                    isActive,
                                    createdAt,
                                    updatedAt)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+                VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
             `,
             values: [
                 requestBody.name,
@@ -61,7 +59,6 @@ export async function POST(request) {
                 requestBody.contactNumber,
                 requestBody.address,
                 "user",
-                formattedDOB,
                 true
             ]
         });

@@ -3,6 +3,7 @@ import React, {useEffect, useState} from 'react';
 import {BiChevronLeft} from "react-icons/bi";
 import {useRouter} from "next/navigation";
 import CategoryCard from "@/components/CategoryCard";
+import SpecialPurposeCard from "@/components/SpecialPurposeCard";
 
 function Products() {
     const router = useRouter();
@@ -55,6 +56,8 @@ function Products() {
                         <CategoryCard category={category} key={category.id}/>
                     ))
                 )}
+
+                <SpecialPurposeCard/>
             </div>
         </div>
     );

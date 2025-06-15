@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import {toast} from "react-hot-toast";
 
-function Checkout({ isCart, product, quantity, total = 0 , onOrderSuccess }) {
+function Checkout({isCart, product, quantity, total = 0, onOrderSuccess}) {
     const [orderItems, setOrderItems] = useState([]);
     const [formData, setFormData] = useState({
         userId: 3,
@@ -18,14 +18,14 @@ function Checkout({ isCart, product, quantity, total = 0 , onOrderSuccess }) {
         orderStatus: 'pending',
         orderItems: [],
         isCart: false,
-        email:"",
+        email: "",
         qty: 0,
     });
     const [errors, setErrors] = useState({});
 
     useEffect(() => {
         const items = isCart
-            ? JSON.parse(localStorage.getItem("cart") || "[]")
+            ? JSON.parse(localStorage.getItem("carts") || "[]")
             : product ? [product] : [];
 
         setOrderItems(items);
@@ -81,16 +81,16 @@ function Checkout({ isCart, product, quantity, total = 0 , onOrderSuccess }) {
     };
 
     const handleInputChange = (e) => {
-        const { name, value, type, checked } = e.target;
+        const {name, value, type, checked} = e.target;
 
         // Clear error when user starts typing
         if (errors[name]) {
-            setErrors(prev => ({ ...prev, [name]: '' }));
+            setErrors(prev => ({...prev, [name]: ''}));
         }
 
         if (type === 'checkbox') {
             setFormData(prev => {
-                const newData = { ...prev, [name]: checked };
+                const newData = {...prev, [name]: checked};
 
                 if (name === 'sameAsBilling' && checked) {
                     newData.shippingName = prev.billingName;
@@ -102,7 +102,7 @@ function Checkout({ isCart, product, quantity, total = 0 , onOrderSuccess }) {
             });
         } else {
             setFormData(prev => {
-                const newData = { ...prev, [name]: value };
+                const newData = {...prev, [name]: value};
 
                 if (prev.sameAsBilling) {
                     if (name === 'billingName') newData.shippingName = value;
@@ -132,7 +132,7 @@ function Checkout({ isCart, product, quantity, total = 0 , onOrderSuccess }) {
 
         const finalTotal = calculateTotal();
 
-        const finalFormData = {
+        let finalFormData = {
             ...formData,
             totalPrice: finalTotal,
             orderItems: orderItems,
@@ -140,6 +140,11 @@ function Checkout({ isCart, product, quantity, total = 0 , onOrderSuccess }) {
             qty: quantity,
         };
 
+        const token = localStorage.getItem('authToken');
+        if (token) {
+            const user = JSON.parse(localStorage.getItem('user'));
+            finalFormData = {...finalFormData, userId: user.id};
+        }
         console.log('Checkout data:', finalFormData);
         console.log('Order items:', orderItems);
         console.log('Total:', finalTotal);
@@ -159,7 +164,28 @@ function Checkout({ isCart, product, quantity, total = 0 , onOrderSuccess }) {
                 toast.success("Order placed successfully");
 
                 if (isCart) {
-                    localStorage.removeItem('cart');
+                    localStorage.removeItem('carts');
+                    const token = localStorage.getItem('authToken');
+                    if (token) {
+                        const user = JSON.parse(localStorage.getItem('user'));
+
+                        try {
+                            const response = await fetch(`/api/carts/${user.id}`, {
+                                method: "DELETE"
+                            });
+
+                            const data = await response.json();
+
+                            if (response.ok) {
+                                toast.success(data.message);
+                            } else {
+                                toast.error(data.error);
+                            }
+                        } catch (error) {
+                            console.error("Clear cart error:", error);
+                            toast.error("Failed to clear cart");
+                        }
+                    }
                 }
 
                 // Call the success callback to close the modal
@@ -199,7 +225,8 @@ function Checkout({ isCart, product, quantity, total = 0 , onOrderSuccess }) {
                             <p className="text-red-500 text-sm mb-3">{errors.paymentMethod}</p>
                         )}
                         <div className="grid grid-cols-2 gap-3">
-                            <label className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 cursor-pointer">
+                            <label
+                                className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 cursor-pointer">
                                 <input
                                     type="radio"
                                     name="paymentMethod"
@@ -210,7 +237,8 @@ function Checkout({ isCart, product, quantity, total = 0 , onOrderSuccess }) {
                                 />
                                 <span>Credit Card</span>
                             </label>
-                            <label className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 cursor-pointer">
+                            <label
+                                className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 cursor-pointer">
                                 <input
                                     type="radio"
                                     name="paymentMethod"
@@ -221,7 +249,8 @@ function Checkout({ isCart, product, quantity, total = 0 , onOrderSuccess }) {
                                 />
                                 <span>PayPal</span>
                             </label>
-                            <label className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 cursor-pointer">
+                            <label
+                                className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 cursor-pointer">
                                 <input
                                     type="radio"
                                     name="paymentMethod"
@@ -232,7 +261,8 @@ function Checkout({ isCart, product, quantity, total = 0 , onOrderSuccess }) {
                                 />
                                 <span>Bank Transfer</span>
                             </label>
-                            <label className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 cursor-pointer">
+                            <label
+                                className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 cursor-pointer">
                                 <input
                                     type="radio"
                                     name="paymentMethod"
@@ -337,7 +367,8 @@ function Checkout({ isCart, product, quantity, total = 0 , onOrderSuccess }) {
                                     onChange={handleInputChange}
                                     className="h-4 w-4 text-green-600 focus:ring-[#049047] border-gray-300 rounded"
                                 />
-                                <label htmlFor="sameAsBilling" className="text-sm font-medium text-gray-700">
+                                <label htmlFor="sameAsBilling"
+                                       className="text-sm font-medium text-gray-700">
                                     Same as billing
                                 </label>
                             </div>
@@ -416,7 +447,8 @@ function Checkout({ isCart, product, quantity, total = 0 , onOrderSuccess }) {
                         {orderItems.length > 0 ? (
                             <div className="space-y-4 mb-6">
                                 {orderItems.map((item, index) => (
-                                    <div key={item.id || index} className="flex items-center space-x-3 pb-4 border-b border-gray-100">
+                                    <div key={item.id || index}
+                                         className="flex items-center space-x-3 pb-4 border-b border-gray-100">
                                         <img
                                             src={item.imageUrl || '/placeholder-image.jpg'}
                                             alt={item.name || 'Product'}

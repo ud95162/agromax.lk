@@ -7,7 +7,7 @@ import { fab } from '@fortawesome/free-brands-svg-icons';
 
 library.add(fab);
 
-const FooterTopic = ({name}) => {
+export const FooterTopic = ({name}) => {
     return (
         <div className={`poppins-text uppercase text-[16px] text-black text-left font-medium`}>
             {name}
@@ -15,7 +15,7 @@ const FooterTopic = ({name}) => {
     )
 }
 
-const FooterTopicContent = ({name}) => {
+export const FooterTopicContent = ({name}) => {
     return (
         <div className={`poppins-text text-[14px] text-[#AAAAAA] text-left font-medium`}>
             {name}
@@ -40,7 +40,7 @@ function Footer() {
             <div className={"flex flex-row justify-between"}>
                 <div className={"flex flex-col gap-[14px]"}>
                     <Image
-                        src={"/logo.png"}
+                        src={"/logo-2.png"}
                         alt={"Logo"}
                         width={164}
                         height={42}
@@ -74,7 +74,7 @@ function Footer() {
                     <div className={"flex flex-row gap-3 poppins-text text-[12px] text-[#717171] text-center"}>
                         <FooterSubTopic name={"Home"} path="/" color={"#717171"}/> |
                         <FooterSubTopic name={"About"} path="/about-us" color={"#717171"} /> |
-                        <FooterSubTopic name={"Contact"} path="/contact" color={"#717171"}/> |
+                        <FooterSubTopic name={"Contact"} path="/contact-us" color={"#717171"}/> |
                         <FooterSubTopic name={"Products"} path="/products" color={"#717171"}/>
                     </div>
                     <div className="flex flex-col items-end gap-4">

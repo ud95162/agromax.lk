@@ -3,20 +3,20 @@ import React, {useEffect, useState} from 'react';
 import ProductCard from "@/components/ProductCard";
 import {useRouter} from "next/navigation";
 
-function CategoryCard({category, sub=false}) {
+function CategoryCard({category, sub = false}) {
     const [products, setProducts] = useState([]);
     const [maxVisible, setMaxVisible] = useState(4);
     const router = useRouter();
 
     useEffect(() => {
-        if(!sub) {
+        if (!sub) {
             fetchProducts();
             handleResize(); // check size on mount
 
             window.addEventListener("resize", handleResize); // update on screen resize
             return () => window.removeEventListener("resize", handleResize);
         }
-        if(sub) {
+        if (sub) {
             fetchSubCategoryProducts();
         }
 
@@ -29,7 +29,7 @@ function CategoryCard({category, sub=false}) {
                 const products = await response.json();
                 setProducts(products.data);
             }
-        }catch(e) {
+        } catch (e) {
             console.error("Failed to fetch category", e);
             setProducts([]);
         }
@@ -42,7 +42,7 @@ function CategoryCard({category, sub=false}) {
                 const products = await response.json();
                 setProducts(products.data);
             }
-        }catch(e) {
+        } catch (e) {
             console.error("Failed to fetch category", e);
             setProducts([]);
         }
@@ -65,21 +65,21 @@ function CategoryCard({category, sub=false}) {
     let visibleProducts;
     if (sub) {
         visibleProducts = products;
-    }
-    else {
+    } else {
         visibleProducts = products.slice(0, maxVisible);
     }
 
     return (
         <div className="flex flex-col gap-[42px]">
-            <div className="poppins-text font-semibold text-[36px] text-[#606060] uppercase text-center">
+            <div
+                className="poppins-text font-semibold text-[36px] text-[#606060] uppercase text-center">
                 {category.name}
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-[48px]">
+            <div
+                className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-[48px]">
                 {visibleProducts.map((product) => (
                     <div key={product.id} className="flex justify-center">
                         <ProductCard product={product}/>
-
                     </div>
                 ))}
             </div>
