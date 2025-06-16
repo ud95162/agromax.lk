@@ -50,4 +50,12 @@ body {
   hover:bg-red-700 hover:text-white border border-gray-300 transition-colors duration-200 ease-in-out;
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
 

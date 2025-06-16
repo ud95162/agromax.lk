@@ -5,20 +5,14 @@ import SpecialPurpose from "@/components/SpecialPurpose";
 function Page() {
 
     const pump = {
-        name: "Booster System",
-        image: "/special-purpose/Booster System.jpg",
+        name: "GEAR PUMP",
+        image: "/special-purpose/GEAR PUMP.jpg",
         gallery:[],
-        description: " A booster system (or booster pump system) is a pressurization \n" +
-            "system designed to increase water pressure and flow rate in \n" +
-            "pipelines, particularly in situations where existing pressure is \n" +
-            "insufficient to meet demand. These systems are used across \n" +
-            "residential, commercial, industrial, and municipal applications.",
-        applications:{
-            "Residential": "High-rise buildings, villas with poor city pressure",
-            "Commercial": "Hotels, malls, office towers",
-            "Industrial": "Water supply for processing, cleaning, HVAC",
-            "Municipal": "Water distribution networks"
-        }
+        description: "A gear pump is a type of positive displacement pump that uses \n" +
+            "gears to transfer fluids. It is ideal for high-viscosity liquids, \n" +
+            "precise flow, and high-pressure applications—especially when \n" +
+            "handling non-corrosive, clean, or lubricating fluids",
+        applications:["Oil & Gas", "Chemical Processing","Food & Beverage","Pharmaceuticals","Hydraulic Systems"]
     }
     return (
         <div>

@@ -5,19 +5,23 @@ import SpecialPurpose from "@/components/SpecialPurpose";
 function Page() {
 
     const pump = {
-        name: "Booster System",
-        image: "/special-purpose/Booster System.jpg",
+        name: "Stainless Steel Submersible Pump ( 316 )",
+        image: "/special-purpose/Stainless Steel Submersible Pump 316.jpg",
         gallery:[],
-        description: " A booster system (or booster pump system) is a pressurization \n" +
-            "system designed to increase water pressure and flow rate in \n" +
-            "pipelines, particularly in situations where existing pressure is \n" +
-            "insufficient to meet demand. These systems are used across \n" +
-            "residential, commercial, industrial, and municipal applications.",
+        description: "A 316 SS submersible pump is a pump designed to operate \n" +
+            "fully submerged in liquid (usually water or wastewater), and it \n" +
+            "is constructed with 316 stainless steel for superior corrosion \n" +
+            "resistance, particularly in aggressive or corrosive \n" +
+            "environments.",
         applications:{
-            "Residential": "High-rise buildings, villas with poor city pressure",
-            "Commercial": "Hotels, malls, office towers",
-            "Industrial": "Water supply for processing, cleaning, HVAC",
-            "Municipal": "Water distribution networks"
+            "Marine & Seawater": "Pumping seawater in desalination, aquaculture, or offshore  \n" +
+                "platforms",
+            "Chemical Plants": "Handling corrosive wastewater or chemical effluent",
+            "Water & Wastewater": "Pumping aggressive wastewater, greywater, or treated  \n" +
+                "effluent",
+            "Industrial Facilities": "Drainage in corrosive fluid areas",
+            "Agriculture/Irrigation": "Pumping brackish or acidic water from wells or tanks",
+            "Residential Use": "Wells or sumps in coastal or high-salinity areas"
         }
     }
     return (

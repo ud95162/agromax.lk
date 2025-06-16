@@ -17,7 +17,7 @@ function EditProduct({ params }) {
                 if (!response.ok) throw new Error("Failed to fetch");
 
                 const data = await response.json();
-                setProduct(data.data);
+                setProduct(data.product);
             } catch (error) {
                 console.error("Error fetching product:", error);
             }

@@ -1,7 +1,10 @@
+"use client"
 import React from 'react';
 import Button from "@/components/Button";
+import {useRouter} from "next/navigation";
 
 function IndustriesSection() {
+    const router = useRouter();
     return (
         <div  className="w-full h-fit bg-[url('/industries.png')] bg-cover bg-center pl-[80px] py-[60px]">
             <div className={"uppercase text-white poppins-text font-semibold text-[56px] leading-[80px] tracking-wide py-10"}>
@@ -13,7 +16,7 @@ function IndustriesSection() {
                 </p>
             </div>
             <div className={"flex justify-center mt-10"}>
-                <Button text={"About Us"} navigation={"/about-us"} />
+                <Button text={"About Us"} onClick={() => router.push("/about-us")}/>
             </div>
         </div>
     );

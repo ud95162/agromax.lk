@@ -13,7 +13,6 @@ function Cart() {
     const router = useRouter();
     const checkoutRef = useRef(null);
 
-    // Load carts items from localStorage on component mount
     useEffect(() => {
         const fetchCart = async () => {
             const token = localStorage.getItem('authToken');
@@ -152,13 +151,10 @@ function Cart() {
                 const response = await fetch(`/api/carts/${user.id}`, {
                     method: "DELETE"
                 });
-
                 const data = await response.json();
 
                 if (response.ok) {
-                    // Update local state immediately after successful server clear
                     setCartItems([]);
-                    toast.success(data.message);
                 } else {
                     toast.error(data.error);
                 }
@@ -397,7 +393,12 @@ function Cart() {
                     <Checkout
                         isCart={true}
                         total={total}
-                        onOrderSuccess={() => setToggleCheckout(false)}
+                        onOrderSuccess={async () => {
+                            // Close checkout modal
+                            setToggleCheckout(false);
+                            await clearCart();
+                        }}
+                        cartItems={cartItems}
                     />
                 </div>
             )}

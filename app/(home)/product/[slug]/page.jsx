@@ -1,7 +1,7 @@
 "use client"
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {useParams, useRouter} from "next/navigation";
-import {BiChevronLeft} from "react-icons/bi";
+import {BiChevronLeft, BiChevronRight} from "react-icons/bi";
 import Image from "next/image";
 import SpecificationTable from "@/components/SpecificationTable";
 import ProductCard from "@/components/ProductCard";
@@ -24,6 +24,10 @@ function Product() {
     const [quantity, setQuantity] = useState(1);
     const [toggleCheckout, setToggleCheckout] = useState(false);
     const router = useRouter();
+    const [galleryImages, setGalleryImages] = useState([])
+    const [currentGalleryIndex, setCurrentGalleryIndex] = useState(0);
+    const [displayImage, setDisplayImage] = useState('');
+    const checkoutRef = useRef(null);
 
     const incrementQuantity = () => {
         setQuantity(prev => prev + 1);
@@ -41,14 +45,18 @@ function Product() {
                 setLoading(true);
                 const res = await fetch(`/api/products/slug/${slug}`);
                 const data = await res.json();
+
                 setProduct(data.product);
                 setCategory(data.category);
                 setSubcategory(data.subcategory);
                 setSub2category(data.sub2category);
                 setRelatedProducts(data.relatedProducts);
-
                 setRelatedLoading(false);
                 setLoading(false);
+                setDisplayImage(data.product.imageUrl);
+
+                // ✅ Fetch gallery images after product is set
+                fetchGalleryImages(data.product.id, data.product.imageUrl);
             } catch (e) {
                 console.error(e);
                 setLoading(false);
@@ -58,6 +66,51 @@ function Product() {
 
         fetchData();
     }, [slug]);
+
+// ⬇️ Pass productId to this function
+    const fetchGalleryImages = async (productId, productImage) => {
+        try {
+            const response = await fetch(`/api/products/${productId}/gallery`);
+            const json = await response.json();
+            const data = json.data;
+
+            const gallery = data.map((item) => item.imageUrl);
+
+            const finalGallery =
+                productImage && !gallery.includes(productImage) && gallery.length > 0
+                    ? [productImage, ...gallery]
+                    : gallery;
+
+            setGalleryImages(finalGallery);
+
+            console.log("Gallery images:", finalGallery);
+        } catch (error) {
+            console.error("Error fetching gallery images:", error);
+            toast.error("Failed to load product gallery images");
+        }
+    };
+
+
+    const imagesPerView = 3;
+    const maxStartIndex = Math.max(0, galleryImages.length - imagesPerView);
+    const canGoNext = currentGalleryIndex < maxStartIndex;
+    const canGoPrevious = currentGalleryIndex > 0;
+
+    const handleNextGallery = () => {
+        if (canGoNext) {
+            setCurrentGalleryIndex(currentGalleryIndex + 1);
+        }
+    };
+
+    const handlePreviousGallery = () => {
+        if (canGoPrevious) {
+            setCurrentGalleryIndex(currentGalleryIndex - 1);
+        }
+    };
+
+    const getCurrentImages = () => {
+        return galleryImages.slice(currentGalleryIndex, currentGalleryIndex + imagesPerView);
+    };
 
     const addToCart = async () => {
         const token = localStorage.getItem("authToken");
@@ -103,10 +156,10 @@ function Product() {
                 },
             })
 
-            if(response.ok){
+            if (response.ok) {
                 const data = await response.json();
-                toast.success(data.message);            }
-            else{
+                toast.success(data.message);
+            } else {
                 toast.error("Failed to add to cart!");
             }
         }
@@ -128,7 +181,7 @@ function Product() {
                     <div
                         className="flex flex-row items-center gap-[4px] text-[14px] font-medium roboto-text text-[#049047] cursor-pointer"
                         onClick={() => {
-                            router.push(`/products/${category.slug}`)
+                            router.push(`/${category.slug}`)
                         }}
                     >
                         <BiChevronLeft className="w-[18px] h-[22px]"/>
@@ -143,7 +196,7 @@ function Product() {
                         <div className="relative w-[320px] h-[320px] mx-auto mb-[48px]">
                             {!imageError ? (
                                 <Image
-                                    src={product.imageUrl}
+                                    src={displayImage}
                                     alt={product.name}
                                     fill
                                     sizes="320px"
@@ -164,6 +217,68 @@ function Product() {
                                 </div>
                             )}
                         </div>
+                        {galleryImages.length > 0 && (
+                            <div className="flex flex-col gap-[16px]">
+                                <div className="flex flex-row gap-[48px] justify-center">
+                                    {getCurrentImages().map((image, index) => (
+                                        <div key={index}
+                                             className="relative rounded-md flex justify-center cursor-pointer w-[100px] h-[100px] bg-white">
+                                            <Image
+                                                src={image}
+                                                alt={product.name}
+                                                fill
+                                                onClick={() => setDisplayImage(image)}
+                                                className="absolute object-contain"
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Navigation Controls */}
+                                {galleryImages.length > imagesPerView && (
+                                    <div
+                                        className="flex flex-row justify-center items-center gap-[16px] mb-10">
+                                        <button
+                                            onClick={handlePreviousGallery}
+                                            disabled={!canGoPrevious}
+                                            className={`p-2 rounded-full ${
+                                                canGoPrevious
+                                                    ? 'bg-[#049047] text-white hover:bg-[#037a3d] cursor-pointer'
+                                                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                                            } transition-colors`}
+                                        >
+                                            <BiChevronLeft className="w-[18px] h-[18px]"/>
+                                        </button>
+
+                                        <div className="flex gap-[8px]">
+                                            {Array.from({length: maxStartIndex + 1}, (_, index) => (
+                                                <button
+                                                    key={index}
+                                                    onClick={() => setCurrentGalleryIndex(index)}
+                                                    className={`w-[8px] h-[8px] rounded-full ${
+                                                        index === currentGalleryIndex
+                                                            ? 'bg-[#049047]'
+                                                            : 'bg-gray-300'
+                                                    } transition-colors cursor-pointer`}
+                                                />
+                                            ))}
+                                        </div>
+
+                                        <button
+                                            onClick={handleNextGallery}
+                                            disabled={!canGoNext}
+                                            className={`p-2 rounded-full ${
+                                                canGoNext
+                                                    ? 'bg-[#049047] text-white hover:bg-[#037a3d] cursor-pointer'
+                                                    : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                                            } transition-colors`}
+                                        >
+                                            <BiChevronRight className="w-[18px] h-[18px]"/>
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        )}
                         <div className="poppins-text font-semibold text-[32px] tracking-widest">
                             Rs. {product.discountPrice
                             ? product.discountPrice.toLocaleString('en-LK', {
@@ -209,7 +324,12 @@ function Product() {
                             </div>
                             <div
                                 className="flex-1 bg-[#097E41] py-4 text-center font-medium text-[16px] text-white roboto-text rounded-lg hover:text-black hover:bg-[#049047] transition-colors duration-300 cursor-pointer"
-                                onClick={() => setToggleCheckout(true)}
+                                onClick={() => {
+                                    setToggleCheckout(true);
+                                    setTimeout(() => {
+                                        checkoutRef.current?.scrollIntoView({behavior: "smooth"});
+                                    }, 100);
+                                }}
                             >
                                 Buy Now
                             </div>
@@ -251,6 +371,7 @@ function Product() {
 
             {toggleCheckout && (
                 <div
+                    ref={checkoutRef}
                     className="relative p-10 mt-13 mx-10 rounded-lg bg-white shadow overflow-hidden">
                     {/* Close button */}
                     <button

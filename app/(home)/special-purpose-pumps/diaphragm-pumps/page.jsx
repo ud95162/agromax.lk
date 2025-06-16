@@ -7,7 +7,7 @@ function Page() {
     const pump = {
         name: "Diaphragm Pumps",
         image: "/special-purpose/Diaphragm Pump.jpg",
-        gallery:[],
+        gallery:['/place-holder.jpeg', '/place-holder.jpeg', '/place-holder.jpeg'],
         description: "Diaphragm pumps are versatile tools used in various industries \n" +
             "for fluid transfer and lower pressure applications requiring \n" +
             "smooth, consistent flow. They're particularly well-suited for \n" +

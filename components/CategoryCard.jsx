@@ -1,101 +1,101 @@
 "use client"
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import ProductCard from "@/components/ProductCard";
-import {useRouter} from "next/navigation";
+import { useRouter } from "next/navigation";
 
-function CategoryCard({category, sub = false}) {
+const CategoryCard = React.memo(({ category, sub = false }) => {
     const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [maxVisible, setMaxVisible] = useState(4);
     const router = useRouter();
 
-    useEffect(() => {
-        if (!sub) {
-            fetchProducts();
-            handleResize(); // check size on mount
-
-            window.addEventListener("resize", handleResize); // update on screen resize
-            return () => window.removeEventListener("resize", handleResize);
-        }
-        if (sub) {
-            fetchSubCategoryProducts();
-        }
-
-    }, []);
-
-    const fetchProducts = async () => {
+    const fetchProducts = useCallback(async () => {
         try {
-            const response = await fetch(`/api/products/categoryId/${category.id}`, {})
+            setLoading(true);
+            const endpoint = sub
+                ? `/api/products/subCategoryId/${category.id}`
+                : `/api/products/categoryId/${category.id}`;
+
+            const response = await fetch(endpoint);
             if (response.ok) {
                 const products = await response.json();
-                setProducts(products.data);
+                setProducts(products.data || []);
             }
         } catch (e) {
-            console.error("Failed to fetch category", e);
+            console.error("Failed to fetch products", e);
             setProducts([]);
+        } finally {
+            setLoading(false);
         }
-    }
+    }, [category.id, sub]);
 
-    const fetchSubCategoryProducts = async () => {
-        try {
-            const response = await fetch(`/api/products/subCategoryId/${category.id}`, {})
-            if (response.ok) {
-                const products = await response.json();
-                setProducts(products.data);
-            }
-        } catch (e) {
-            console.error("Failed to fetch category", e);
-            setProducts([]);
-        }
-    }
-
-    const handleResize = () => {
+    const handleResize = useCallback(() => {
         const width = window.innerWidth;
 
         if (width < 640) {
-            setMaxVisible(2); // sm
-        } else if (width < 768) {
-            setMaxVisible(4); // md
-        } else if (width < 1024) {
-            setMaxVisible(4); // lg
+            setMaxVisible(2);
         } else {
-            setMaxVisible(4); // xl and above
+            setMaxVisible(4);
         }
-    };
+    }, []);
 
-    let visibleProducts;
-    if (sub) {
-        visibleProducts = products;
-    } else {
-        visibleProducts = products.slice(0, maxVisible);
+    const handleViewMore = useCallback(() => {
+        router.push(`/${category.slug}`);
+    }, [router, category.slug]);
+
+    useEffect(() => {
+        fetchProducts();
+
+        if (!sub) {
+            handleResize();
+            window.addEventListener("resize", handleResize);
+            return () => window.removeEventListener("resize", handleResize);
+        }
+    }, [fetchProducts, handleResize, sub]);
+
+    const visibleProducts = useMemo(() => {
+        return sub ? products : products.slice(0, maxVisible);
+    }, [products, maxVisible, sub]);
+
+    const showViewMore = !sub && products.length > maxVisible;
+
+    if (loading) {
+        return (
+            <div className="flex flex-col gap-[42px]">
+                <div className="poppins-text font-semibold text-[36px] text-[#606060] uppercase text-center">
+                    {category.name}
+                </div>
+                <div className="text-center text-[#049047] py-10">Loading products...</div>
+            </div>
+        );
     }
 
     return (
         <div className="flex flex-col gap-[42px]">
-            <div
-                className="poppins-text font-semibold text-[36px] text-[#606060] uppercase text-center">
+            <div className="poppins-text font-semibold text-[36px] text-[#606060] uppercase text-center">
                 {category.name}
             </div>
-            <div
-                className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-[48px]">
+
+            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-[48px]">
                 {visibleProducts.map((product) => (
                     <div key={product.id} className="flex justify-center">
-                        <ProductCard product={product}/>
+                        <ProductCard product={product} />
                     </div>
                 ))}
             </div>
 
-            {!sub && products.length > maxVisible && (
-                <div
-                    onClick={() => router.push(`/${category.slug}`)}
+            {showViewMore && (
+                <button
+                    onClick={handleViewMore}
                     className="w-fit px-[20px] py-[10px] flex justify-center items-center text-[#049047] text-[16px] font-medium roboto-text cursor-pointer bg-white/30 hover:bg-white transition-colors duration-200 self-end rounded-[6px] border border-[#049047] mt-1"
                 >
                     View More
-                </div>
+                </button>
             )}
-
-
         </div>
-    )
-}
+    );
+});
+
+CategoryCard.displayName = 'CategoryCard';
 
 export default CategoryCard;

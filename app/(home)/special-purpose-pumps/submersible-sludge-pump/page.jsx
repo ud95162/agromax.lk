@@ -5,19 +5,19 @@ import SpecialPurpose from "@/components/SpecialPurpose";
 function Page() {
 
     const pump = {
-        name: "Booster System",
-        image: "/special-purpose/Booster System.jpg",
+        name: "Submersible Sludge Pump",
+        image: "/special-purpose/Booster SystemSubmersible Sludge Pump.tif",
         gallery:[],
-        description: " A booster system (or booster pump system) is a pressurization \n" +
-            "system designed to increase water pressure and flow rate in \n" +
-            "pipelines, particularly in situations where existing pressure is \n" +
-            "insufficient to meet demand. These systems are used across \n" +
-            "residential, commercial, industrial, and municipal applications.",
+        description: "A Submersible Sludge Pump is a robust, submersible pump \n" +
+            "specifically designed for pumping sludge, which typically \n" +
+            "includes a thick mixture of water and solids—such as mud, \n" +
+            "sewage, or slurry—commonly found in industrial, municipal, \n" +
+            "and construction environments.",
         applications:{
-            "Residential": "High-rise buildings, villas with poor city pressure",
-            "Commercial": "Hotels, malls, office towers",
-            "Industrial": "Water supply for processing, cleaning, HVAC",
-            "Municipal": "Water distribution networks"
+            "Construction Sites": "Trench or foundation sludge, bentonite slurry",
+            "Industrial Plants": "Slurry and sludge from food, chemical, or paper processing",
+            "Municipal Wastewater": "Digested sludge, primary or secondary sludge",
+            "Mining & Quarrying": "Dewatering sludge with heavy solids from pits"
         }
     }
     return (

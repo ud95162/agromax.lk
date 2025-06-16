@@ -2,8 +2,8 @@ import React from 'react';
 import Image from 'next/image';
 import Link from "next/link";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import { library } from '@fortawesome/fontawesome-svg-core';
-import { fab } from '@fortawesome/free-brands-svg-icons';
+import {library} from '@fortawesome/fontawesome-svg-core';
+import {fab} from '@fortawesome/free-brands-svg-icons';
 
 library.add(fab);
 
@@ -23,7 +23,7 @@ export const FooterTopicContent = ({name}) => {
     )
 }
 
-const FooterSubTopic = ({ name, path, color }) => {
+const FooterSubTopic = ({name, path, color}) => {
     return (
         <Link
             href={path}
@@ -45,35 +45,36 @@ function Footer() {
                         width={164}
                         height={42}
                     />
-                    <FooterTopic name={"phone"} />
+                    <FooterTopic name={"phone"}/>
                     <div>
-                        <FooterTopicContent  name={"+9411 245 5355"} />
-                        <FooterTopicContent  name={"+9476 388 6814"} />
+                        <FooterTopicContent name={"+9411 245 5355"}/>
+                        <FooterTopicContent name={"+9476 388 6814"}/>
                     </div>
                 </div>
                 <div className={"flex flex-col gap-[14px]"}>
-                    <FooterTopic name={"address"} />
+                    <FooterTopic name={"address"}/>
                     <div>
-                        <FooterTopicContent name={"Global Resources Solutions"} />
-                        <FooterTopicContent name={"International Pvt. Ltd."} />
-                        <FooterTopicContent name={"No.77, Thottam Road,"} />
-                        <FooterTopicContent name={"Malwana, Kaduwela."} />
+                        <FooterTopicContent name={"Global Resources Solutions"}/>
+                        <FooterTopicContent name={"International Pvt. Ltd."}/>
+                        <FooterTopicContent name={"No.77, Thottam Road,"}/>
+                        <FooterTopicContent name={"Malwana, Kaduwela."}/>
                     </div>
                 </div>
                 <div className={"flex flex-col gap-[35px]"}>
                     <div className={'gap-2 flex flex-col'}>
-                        <FooterTopic name={"email"} />
-                        <FooterTopicContent name={"info@agromax.lk"} />
+                        <FooterTopic name={"email"}/>
+                        <FooterTopicContent name={"info@agromax.lk"}/>
                     </div>
                     <div className={'gap-2 flex flex-col'}>
-                        <FooterTopic name={"open hours"} />
-                        <FooterTopicContent name={"Mon - Sat 8.00 - 18.00"} />
+                        <FooterTopic name={"open hours"}/>
+                        <FooterTopicContent name={"Mon - Sat 8.00 - 18.00"}/>
                     </div>
                 </div>
                 <div className={"flex flex-col justify-between pl-[200px]"}>
-                    <div className={"flex flex-row gap-3 poppins-text text-[12px] text-[#717171] text-center"}>
+                    <div
+                        className={"flex flex-row gap-3 poppins-text text-[12px] text-[#717171] text-center"}>
                         <FooterSubTopic name={"Home"} path="/" color={"#717171"}/> |
-                        <FooterSubTopic name={"About"} path="/about-us" color={"#717171"} /> |
+                        <FooterSubTopic name={"About"} path="/about-us" color={"#717171"}/> |
                         <FooterSubTopic name={"Contact"} path="/contact-us" color={"#717171"}/> |
                         <FooterSubTopic name={"Products"} path="/products" color={"#717171"}/>
                     </div>
@@ -82,14 +83,26 @@ function Footer() {
                             Connect With Us
                         </div>
                         <div className="flex flex-row gap-5 justify-end">
-                            <FontAwesomeIcon icon={['fab', 'facebook-f']} className="cursor-pointer" />
-                            <FontAwesomeIcon icon={['fab', 'instagram']} className="cursor-pointer" />
-                            <FontAwesomeIcon icon={['fab', 'x-twitter']} className="cursor-pointer" />
+                            <a href="https://web.facebook.com/agromaxind" target="_blank"
+                               rel="noopener noreferrer">
+                                <FontAwesomeIcon icon={['fab', 'facebook-f']}
+                                                 className="cursor-pointer"/>
+                            </a>
+                            <a href="https://www.instagram.com/agromax.lk/" target="_blank"
+                               rel="noopener noreferrer">
+                                <FontAwesomeIcon icon={['fab', 'instagram']}
+                                                 className="cursor-pointer"/>
+                            </a>
+                            <a href="https://web.facebook.com/agromaxind" target="_blank"
+                               rel="noopener noreferrer">
+                                <FontAwesomeIcon icon={['fab', 'x-twitter']}
+                                                 className="cursor-pointer"/>
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
-            <hr className="border-t border-[#C9C9C9] mt-[64px] mb-[30px]" />
+            <hr className="border-t border-[#C9C9C9] mt-[64px] mb-[30px]"/>
             <div className={"flex flex-row justify-between"}>
                 <div className={"poppins-text text-[10px] text-[#414141] text-left"}>
                     © 2025 Agromax Inc. All rights reserved.
@@ -97,9 +110,10 @@ function Footer() {
                     Designed & Developed By CloudeDesign (Pvt) Ltd.
                 </div>
                 <div className={"flex flex-row gap-4"}>
-                    <FooterSubTopic name={"Term of Use"} path={"/terms-of-use"} color={"#414141"} />
-                    <FooterSubTopic name={"Privacy Policy"} path={"/privacy-policy"} color={"#414141"} />
-                    <FooterSubTopic name={"Back to Top"} path={"/"} color={"#414141"} />
+                    <FooterSubTopic name={"Term of Use"} path={"/terms-of-use"} color={"#414141"}/>
+                    <FooterSubTopic name={"Privacy Policy"} path={"/privacy-policy"}
+                                    color={"#414141"}/>
+                    <FooterSubTopic name={"Back to Top"} path={"/"} color={"#414141"}/>
                 </div>
             </div>
         </div>

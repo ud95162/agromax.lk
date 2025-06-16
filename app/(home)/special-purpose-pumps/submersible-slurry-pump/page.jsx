@@ -5,19 +5,18 @@ import SpecialPurpose from "@/components/SpecialPurpose";
 function Page() {
 
     const pump = {
-        name: "Booster System",
-        image: "/special-purpose/Booster System.jpg",
+        name: "Submersible Slurry Pump",
+        image: "/special-purpose/Submersible Slurry Pump.jpg",
         gallery:[],
-        description: " A booster system (or booster pump system) is a pressurization \n" +
-            "system designed to increase water pressure and flow rate in \n" +
-            "pipelines, particularly in situations where existing pressure is \n" +
-            "insufficient to meet demand. These systems are used across \n" +
-            "residential, commercial, industrial, and municipal applications.",
+        description: " A slurry pump is a type of used to transport slurries, which are \n" +
+            "mixtures of liquids (usually water) and solid particles. Slurry \n" +
+            "pumps are essential in industries such as mining, dredging, \n" +
+            "steel processing, power generation, and chemical processing, \n" +
+            "where the handling of abrasive or corrosive fluids",
         applications:{
-            "Residential": "High-rise buildings, villas with poor city pressure",
-            "Commercial": "Hotels, malls, office towers",
-            "Industrial": "Water supply for processing, cleaning, HVAC",
-            "Municipal": "Water distribution networks"
+            "Mining": "Transporting ore slurry and tailings",
+            "Dredging": "Moving sediments from riverbeds or harbors",
+            "Power Plants": "Handling ash slurry from coal-fired plants"
         }
     }
     return (

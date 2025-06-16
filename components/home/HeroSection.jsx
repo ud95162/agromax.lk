@@ -1,10 +1,12 @@
 "use client"
 import React, { useEffect, useState } from 'react';
 import Button from "@/components/Button";
+import {useRouter} from "next/navigation";
 
 function HeroSection() {
     const slideShowImages = ["/slide-show-1.png", "/slide-show-2.png",  "/slide-show-3.png"];
     const [currentIndex, setCurrentIndex] = useState(0);
+    const router = useRouter();
 
     // Change image every 3 seconds
     useEffect(() => {
@@ -31,7 +33,7 @@ function HeroSection() {
                 <h1 className="poppins-text font-bold leading-[90px] text-[80px] text-[#EEEEEE] pt-16 text-left flex flex-col">
                     The Trusted <span className="text-[#97D66B]">Water-Pumping</span> Solutions
                 </h1>
-                <Button text={"Explore"}/>
+                <Button text={"Explore"} onClick={() => router.push("/products")}/>
             </div>
         </div>
     );

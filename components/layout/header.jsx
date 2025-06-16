@@ -9,6 +9,7 @@ import Button from "@/components/Button";
 import Login from "@/components/user/Login";
 import Register from "@/components/user/Register";
 import '@fortawesome/fontawesome-free/css/all.min.css';
+import {FiLogOut} from "react-icons/fi";
 
 function Header() {
     const pathname = usePathname();
@@ -100,13 +101,19 @@ function Header() {
                     <div className="flex items-center gap-[24px]">
                         {user ? (
                             <div className="flex items-center gap-[12px]">
-                                <span className="poppins-text font-bold text-[14px] leading-[24px] text-center uppercase text-gray-700">Welcome, {user.name}</span>
+                                <span className="poppins-text font-bold text-[14px] leading-[24px] text-center uppercase text-gray-700">@{user.name?.split(" ")[0]}</span>
                                 <button
                                     onClick={handleLogout}
-                                    className="poppins-text font-bold text-[14px] leading-[24px] text-center uppercase text-red-600 hover:text-red-700 transition-colors cursor-pointer"
+                                    className="relative group p-2 text-red-600 hover:text-red-700 transition-colors cursor-pointer"
                                 >
-                                    Logout
+                                    <FiLogOut size={20} />
+
+                                    <div className="absolute bottom-full  left-1/2 -translate-x-1/2 px-2 py-1 rounded bg-gray-800 text-white text-xs opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap z-10">
+                                        Logout
+                                    </div>
                                 </button>
+
+
                             </div>
                         ) : (
                             <button

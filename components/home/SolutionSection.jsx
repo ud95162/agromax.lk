@@ -9,49 +9,49 @@ function SolutionSection(props) {
             description: "High-efficiency pumps designed for surface water movement.",
             image: "/solutions/s-1.png",
             bgImg: "/solutions/bgImg-1.png",
-            path: "/"
+            path: "/surface-mount-pumps"
         },
         {
             title: "Engine Driven Pump",
             description: "Fuel-powered performance for remote and rugged use.",
             image: "/solutions/s-2.png",
             bgImg: "/solutions/bgImg-2.png",
-            path: "/"
+            path: "/engine-driven-pumps"
         },
         {
             title: "Submersible Pumps",
             description: "Designed to operate fully submerged for maximum efficiency.",
             image: "/solutions/s-3.png",
             bgImg: "/solutions/bgImg-3.png",
-            path: "/"
+            path: "/submersible-pumps"
         },
         {
             title: "Booster Control",
             description: "Advanced system for steady, pressure-managed water delivery.",
             image: "/solutions/s-4.png",
             bgImg: "/solutions/bgImg-4.png",
-            path: "/"
+            path: "/booster-control-system"
         },
         {
             title: "Tube Well Pump",
             description: "High-performance pumping for deep tube well applications.",
             image: "/solutions/s-5.png",
             bgImg: "/solutions/bgImg-5.png",
-            path: "/"
+            path: "/tube-well-pumps"
         },
         {
             title: "Special Purpose Pump",
             description: "Custom solutions for specialized pumping needs.",
             image: "/solutions/s-6.png",
             bgImg: "/solutions/bgImg-6.png",
-            path: "/"
+            path: "/special-purpose-pumps"
         },
         {
             title: "Solar Pump",
             description: "Harnessing solar power for eco-friendly irrigation.",
             image: "/solutions/s-7.png",
             bgImg: "/solutions/bgImg-7.png",
-            path: "/"
+            path: "/solar-pumps"
         }
     ]
 

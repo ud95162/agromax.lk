@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {toast} from "react-hot-toast";
 
-function Checkout({isCart, product, quantity, total = 0, onOrderSuccess}) {
+function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartItems}) {
     const [orderItems, setOrderItems] = useState([]);
     const [formData, setFormData] = useState({
         userId: 3,
@@ -25,7 +25,7 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess}) {
 
     useEffect(() => {
         const items = isCart
-            ? JSON.parse(localStorage.getItem("carts") || "[]")
+            ? cartItems
             : product ? [product] : [];
 
         setOrderItems(items);
@@ -161,49 +161,23 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess}) {
             if (response.ok) {
                 const result = await response.json();
                 console.log("Order placed successfully:", result);
+
+                // Only show success message - let the parent component handle cart clearing
                 toast.success("Order placed successfully");
 
-                if (isCart) {
-                    localStorage.removeItem('carts');
-                    const token = localStorage.getItem('authToken');
-                    if (token) {
-                        const user = JSON.parse(localStorage.getItem('user'));
-
-                        try {
-                            const response = await fetch(`/api/carts/${user.id}`, {
-                                method: "DELETE"
-                            });
-
-                            const data = await response.json();
-
-                            if (response.ok) {
-                                toast.success(data.message);
-                            } else {
-                                toast.error(data.error);
-                            }
-                        } catch (error) {
-                            console.error("Clear cart error:", error);
-                            toast.error("Failed to clear cart");
-                        }
-                    }
-                }
-
-                // Call the success callback to close the modal
+                // Call the success callback - parent will handle cart clearing
                 if (onOrderSuccess) {
                     onOrderSuccess();
                 }
 
-                // You can add navigation or alerts here
             } else {
                 const error = await response.json();
                 console.error("Order failed:", error);
                 toast.error(error.message || "Failed to place order");
-                // Show error message to user
             }
         } catch (err) {
             console.error("Something went wrong:", err);
             toast.error("Something went wrong. Please try again.");
-
         }
     };
 
@@ -218,80 +192,11 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess}) {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Left Column - Form Fields */}
                 <div className="lg:col-span-2 space-y-8">
-                    {/* Payment Method Section */}
-                    <div className="bg-gray-50 p-6 rounded-lg">
-                        <h3 className="text-xl font-semibold mb-4">Payment Method</h3>
-                        {errors.paymentMethod && (
-                            <p className="text-red-500 text-sm mb-3">{errors.paymentMethod}</p>
-                        )}
-                        <div className="grid grid-cols-2 gap-3">
-                            <label
-                                className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="paymentMethod"
-                                    value="card"
-                                    checked={formData.paymentMethod === 'card'}
-                                    onChange={handleInputChange}
-                                    className="text-blue-600"
-                                />
-                                <span>Credit Card</span>
-                            </label>
-                            <label
-                                className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="paymentMethod"
-                                    value="paypal"
-                                    checked={formData.paymentMethod === 'paypal'}
-                                    onChange={handleInputChange}
-                                    className="text-blue-600"
-                                />
-                                <span>PayPal</span>
-                            </label>
-                            <label
-                                className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="paymentMethod"
-                                    value="bank_transfer"
-                                    checked={formData.paymentMethod === 'bank_transfer'}
-                                    onChange={handleInputChange}
-                                    className="text-blue-600"
-                                />
-                                <span>Bank Transfer</span>
-                            </label>
-                            <label
-                                className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-100 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="paymentMethod"
-                                    value="cod"
-                                    checked={formData.paymentMethod === 'cod'}
-                                    onChange={handleInputChange}
-                                    className="text-blue-600"
-                                />
-                                <span>Cash on Delivery</span>
-                            </label>
-                        </div>
-
-                        <h3 className="text-xl font-semibold mb-4 mt-4">Email Address</h3>
-                        <input
-                            type="email"
-                            name="email"
-                            value={formData.email}
-                            onChange={handleInputChange}
-                            className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#049047] focus:border-transparent ${
-                                errors.email ? 'border-red-500' : 'border-gray-300'
-                            }`}
-                            placeholder="Enter email address"
-                        />
-                    </div>
 
                     {/* Billing and Shipping in 2 columns */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {/* Billing Details */}
-                        <div className="bg-green-50 p-6 rounded-lg">
+                        <div className="p-6 rounded-lg border-2 border-green-700">
                             <h3 className="text-lg font-semibold mb-4">Billing Details</h3>
                             <div className="space-y-4">
                                 <div>
@@ -350,11 +255,23 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess}) {
                                         <p className="text-red-500 text-sm mt-1">{errors.billingPhone}</p>
                                     )}
                                 </div>
+
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                                <input
+                                    type="email"
+                                    name="email"
+                                    value={formData.email}
+                                    onChange={handleInputChange}
+                                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#049047] focus:border-transparent ${
+                                        errors.email ? 'border-red-500' : 'border-gray-300'
+                                    }`}
+                                    placeholder="Enter email address"
+                                />
                             </div>
                         </div>
 
                         {/* Shipping Details */}
-                        <div className="bg-red-50 p-6 rounded-lg">
+                        <div className="p-6 rounded-lg border-2 border-red-700">
                             <h3 className="text-lg font-semibold mb-4">Shipping Details</h3>
 
                             {/* Same as Billing Checkbox */}
@@ -490,6 +407,48 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess}) {
                                         </span>
                                 </div>
                             </div>
+                        </div>
+
+                        {errors.paymentMethod && (
+                            <p className="text-red-500 text-sm mb-3">{errors.paymentMethod}</p>
+                        )}
+                        <div className="flex flex-col gap-3 mb-10">
+                            <label
+                                className="flex items-center space-x-3 pl-3 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="card"
+                                    checked={formData.paymentMethod === 'card'}
+                                    onChange={handleInputChange}
+                                    className="text-blue-600"
+                                />
+                                <span>Card Payment</span>
+                            </label>
+                            <label
+                                className="flex items-center space-x-3 pl-3 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="bank_transfer"
+                                    checked={formData.paymentMethod === 'bank_transfer'}
+                                    onChange={handleInputChange}
+                                    className="text-blue-600"
+                                />
+                                <span>Bank Transfer</span>
+                            </label>
+                            <label
+                                className="flex items-center space-x-3 pl-3 cursor-pointer">
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="cod"
+                                    checked={formData.paymentMethod === 'cod'}
+                                    onChange={handleInputChange}
+                                    className="text-blue-600"
+                                />
+                                <span>Cash on Delivery</span>
+                            </label>
                         </div>
 
                         {/* Complete Order Button */}
