@@ -3,7 +3,7 @@ import {extractToken, isAdmin} from "@/lib/utils/auth";
 
 export async function GET(request, { params }) {
     try {
-        const id = params.id;
+        const {id} = await params;
 
         if (!id) {
             return Response.json({

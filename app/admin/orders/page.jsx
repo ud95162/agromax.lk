@@ -152,19 +152,16 @@ function OrderList() {
     const handleCancelDelete = () => {
         setDeleteConfirmOpen(false)
         setOrderToDelete(null)
-        toast.success("Delete operation cancelled")
     }
 
     const handleChange = (e) => {
         const newSize = Number(e.target.value)
         setSize(newSize)
         setPage(1) // Reset to first page when changing size
-        toast.success(`Page size changed to ${newSize} items`)
     };
 
     const handlePageChange = (newPage) => {
         setPage(newPage)
-        toast.success(`Navigated to page ${newPage}`)
     }
 
     const filteredOrders = Array.isArray(orders)
@@ -205,7 +202,6 @@ function OrderList() {
     };
 
     const handleEditOrder = (order) => {
-        toast.success(`Opening editor for order #${order.id}`)
         router.push(`/admin/view-order/${order.id}`)
     }
 
@@ -393,7 +389,7 @@ function OrderList() {
                         <thead className="bg-gradient-to-r from-slate-50 to-gray-50">
                         <tr>
                             <th className="px-6 py-4 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider border-b border-gray-200">
-                                Product
+                                Order ID
                             </th>
                             <th className="px-6 py-4 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider border-b border-gray-200">
                                 Total Price
@@ -428,7 +424,7 @@ function OrderList() {
                                 <td className="px-6 py-4 text-center">
                                     <div
                                         className="text-sm font-medium text-gray-900 group-hover:text-gray-700 transition-colors duration-200">
-                                        {productNames[order.productId] || 'Loading...'}
+                                        {order.id}
                                     </div>
                                 </td>
 
@@ -450,24 +446,25 @@ function OrderList() {
                                     <div className="relative inline-block">
                                         <button
                                             onClick={(e) => {
-                                                if (order.paymentMethod !== 'cod') return; // prevent click if cod
+                                                if (order.paymentMethod === 'card') return;
                                                 e.stopPropagation();
                                                 togglePaymentStatusDropdown(order.id);
                                             }}
                                             className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium transition-colors duration-200 ${getPaymentStatusColor(order.paymentStatus)} ${
-                                                order.paymentMethod === 'cod' ? 'cursor-pointer hover:opacity-80' : 'cursor-default'
+                                                order.paymentMethod !== 'card' ? 'cursor-pointer' +
+                                                    ' hover:opacity-80' : 'cursor-default'
                                             }`}
                                         >
                                             {order.paymentStatus}
 
-                                            {order.paymentMethod === 'cod' && (
+                                            {order.paymentMethod !== 'card' && (
                                                 <svg className="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                                                 </svg>
                                             )}
                                         </button>
 
-                                        {paymentStatusDropdownOpen === order.id && order.paymentMethod === 'cod' && (
+                                        {paymentStatusDropdownOpen === order.id && order.paymentMethod !== 'card' && (
                                             <div
                                                 className={`absolute left-1/2 transform -translate-x-1/2 mt-1 bg-white border border-gray-200 rounded-md shadow-lg z-[1000] min-w-[120px] ${
                                                     shouldDropdownOpenUpward(index) ? 'bottom-full mb-1' : 'top-full mt-1'
