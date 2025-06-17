@@ -43,7 +43,10 @@ const Products = () => {
     return (
         <div>
             <div className="bg-[url('/products.png')] bg-cover bg-center h-[50vh] flex items-end">
-                <div className="poppins-text font-bold text-[80px] text-white leading-[90px] pl-[80px] pb-[40px]">
+                <div className={"poppins-text font-bold text-[40px] " +
+                    " lg:text-[80px] text-white" +
+                    " leading-[90px]" +
+                    " pl-[40px] lg:pl-[80px] pb-[20px] lg:pb-[40px]"}>
                     Our
                     <span className="text-[#97D66B] ml-5">Products</span>
                 </div>

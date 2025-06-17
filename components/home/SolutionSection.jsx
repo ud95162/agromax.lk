@@ -57,27 +57,41 @@ function SolutionSection(props) {
 
     const SolutionCard = ({ number }) => {
         return (
-            <div className="w-[540px] h-[212px] bg-white rounded-lg shadow-sm p-6">
-                <div className="flex h-full">
+            <div className="w-full md:w-[540px] md:h-[212px] bg-white rounded-lg shadow-sm p-6">
+                <div className="lg:flex h-full">
 
+                    <div className=' lg:hidden flex  flex-row gap-2'>
+                        <div className="w-[100px] h-[100px] xl:w-[180px] xl:h-[180px] flex-shrink-0">
+                            <Image
+                                src={solutions[number].image}
+                                alt={"Solution " + number}
+                                width={180}
+                                height={180}
+                                className="w-[100px] h-[100px] xl:w-[180px] xl:h-[180px] object-contain"
+                            />
+                        </div>
+                        <div className="poppins-text font-medium text-[20px] text-black leading-tight mb-4">
+                            {solutions[number].title}
+                        </div>
+                    </div>
                     {/* Left - Image */}
-                    <div className="w-[180px] h-[180px] flex-shrink-0">
+                    <div className="hidden lg:block w-[100px] h-[100px] lg:w-[180px] lg:h-[180px] flex-shrink-0">
                         <Image
                             src={solutions[number].image}
                             alt={"Solution " + number}
                             width={180}
                             height={180}
-                            className="w-[180px] h-[180px] object-contain"
+                            className="w-[100px] h-[100px] lg:w-[180px] lg:h-[180px] object-contain"
                         />
                     </div>
 
                     {/* Spacer between image and content (48px) */}
-                    <div className="w-[48px]" />
+                    <div className="md:w-[20px] xl:w-[48px]" />
 
                     {/* Right - Content */}
-                    <div className="flex flex-col justify-between flex-1 h-full">
+                    <div className="flex flex-col lg:justify-between flex-1 h-full">
                         <div>
-                            <div className="poppins-text font-medium text-[24px] text-black leading-tight mb-4">
+                            <div className="hidden lg:block poppins-text font-medium text-[20px] xl-text-[24px] text-black leading-tight mb-4">
                                 {solutions[number].title}
                             </div>
                             <p className="poppins-text text-[11px] text-gray-600 leading-[16px]">
@@ -88,7 +102,7 @@ function SolutionSection(props) {
                         <div className="flex justify-end">
                             <Link
                                 href={solutions[number].path}
-                                className="py-[8px] px-[30px] text-[#049047] font-medium roboto-text text-[16px] bg-transparent border border-[#049047] rounded hover:bg-[#049047] hover:text-white transition-colors duration-200"
+                                className="py-[8px] px-[30px] text-[#049047] font-medium roboto-text text-[12px] lg:text-[16px] bg-transparent border border-[#049047] rounded hover:bg-[#049047] hover:text-white transition-colors duration-200"
                             >
                                 Explore
                             </Link>
@@ -101,13 +115,16 @@ function SolutionSection(props) {
     };
 
     return (
-        <div className={"p-[64px] flex flex-col gap-[48px] max-w-4/5 mx-auto"}>
-            <div className={"flex flex-row justify-between"}>
-                <div className={"flex flex-col gap-[48px] max-w-[540px]"}>
-                    <div className="uppercase poppins-text font-semibold text-[48px] tracking-wide">
+        <div className={"px-0 xl:p-[64px] flex flex-col gap-[48px] max-w-4/5 mx-auto mb-10" +
+            " lg:mb-0"}>
+            <div className={"flex flex-col md:flex-row justify-between mt-6 xl:mt-0 gap-3" +
+                " xl:gap-0"}>
+                <div className={"flex flex-col gap-3 xl:gap-[48px] max-w-[300px] lg:max-w-[410px]" +
+                    " xl:max-w-[540px] "}>
+                    <div className="uppercase poppins-text font-semibold text-[25px] md:text-[30px] xl:text-[48px] tracking-wide">
                         Our Solutions
                     </div>
-                    <p className="text-[14px] font-medium roboto-text leading-[24px]">
+                    <p className="text-[14px] font-medium roboto-text leading-[24px] mb-5 xl:mb-0">
                         Manufacturing of high-quality pumps with global benchmarks to meet customer expectations.
                         Agromax water pump customers also benefit from its renowned, reliable door to door after sales
                         services. Its technical staff
@@ -118,15 +135,15 @@ function SolutionSection(props) {
                 </div>
                 <SolutionCard number={0}/>
             </div>
-            <div className={"flex flex-row justify-between"}>
+            <div className={"flex flex-col gap-[48px] md:gap-3 md:flex-row justify-between"}>
                 <SolutionCard  number={1}/>
                 <SolutionCard  number={2}/>
             </div>
-            <div className={"flex flex-row justify-between"}>
+            <div className={"flex flex-col md:flex-row gap-[48px] md:gap-3 justify-between"}>
                 <SolutionCard  number={3}/>
                 <SolutionCard  number={4}/>
             </div>
-            <div className={"flex flex-row justify-between"}>
+            <div className={"flex flex-col md:flex-row gap-[48px] md:gap-3 justify-between"}>
                 <SolutionCard  number={5}/>
                 <SolutionCard  number={6}/>
             </div>

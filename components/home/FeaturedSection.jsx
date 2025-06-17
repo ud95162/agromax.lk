@@ -29,12 +29,13 @@ function FeaturedSection() {
         }
     }
     return (
-        <div className={"flex flex-col py-[64px] px-[48px] gap-[42px]"}>
+        <div className={"flex flex-col py-[64px] px-[20px] md:px-[48px] gap-[42px]"}>
             <div
-                className={"uppercase flex justify-center poppins-text font-semibold text-[36px] tracking-wide text-[#606060]"}>
+                className={"uppercase flex justify-center poppins-text font-semibold text-[25px]" +
+                    " md:text-[36px] tracking-wide text-[#606060]"}>
                 Featured Pumps
             </div>
-            <div className="grid grid-cols-4 gap-[48px]">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[48px]">
                 {products.map(item => (
                     <div key={item.id} className="flex justify-center">
                         <ProductCard product={item} />

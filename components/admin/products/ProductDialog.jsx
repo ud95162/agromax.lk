@@ -349,6 +349,7 @@ function ProductDialog({product, category, subCategory}) {
                                 </label>
                                 <textarea
                                     id="shortDescription"
+                                    placeholder={"1”x1” | 0.5HP | 108Ft"}
                                     value={formData.shortDescription}
                                     onChange={(e) => setFormData({...formData, shortDescription: e.target.value})}
                                     rows={2}

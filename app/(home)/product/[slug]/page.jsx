@@ -43,7 +43,7 @@ const getUserFromStorage = () => {
 
 // Loading Component
 const LoadingSpinner = React.memo(({ message = "Loading..." }) => (
-    <div className="mt-[103px] px-[48px] text-center text-[18px] font-medium h-[80vh] flex items-center justify-center">
+    <div className="mt-[103px] px-4 sm:px-6 xl:px-[48px] text-center text-base sm:text-lg font-medium h-[60vh] sm:h-[80vh] flex items-center justify-center">
         {message}
     </div>
 ));
@@ -82,12 +82,12 @@ const ImageGallery = React.memo(({
     if (galleryImages.length === 0) return null;
 
     return (
-        <div className="flex flex-col gap-[16px]">
-            <div className="flex flex-row gap-[48px] justify-center">
+        <div className="flex flex-col gap-3 sm:gap-4">
+            <div className="flex flex-row gap-3 sm:gap-6 xl:gap-[48px] justify-center">
                 {currentImages.map((image, index) => (
                     <button
                         key={`${currentIndex}-${index}`}
-                        className="relative rounded-md flex justify-center cursor-pointer w-[100px] h-[100px] bg-white hover:opacity-80 transition-opacity"
+                        className="relative rounded-md flex justify-center cursor-pointer w-16 h-16 sm:w-20 sm:h-20 xl:w-[100px] xl:h-[100px] bg-white hover:opacity-80 transition-opacity"
                         onClick={() => onImageChange(image)}
                         aria-label={`View image ${currentIndex + index + 1} of ${galleryImages.length}`}
                     >
@@ -96,33 +96,33 @@ const ImageGallery = React.memo(({
                             alt={`${productName} - Image ${currentIndex + index + 1}`}
                             fill
                             className="object-contain"
-                            sizes="100px"
+                            sizes="(max-width: 768px) 64px, (max-width: 1024px) 80px, 100px"
                         />
                     </button>
                 ))}
             </div>
 
             {galleryImages.length > IMAGES_PER_VIEW && (
-                <div className="flex flex-row justify-center items-center gap-[16px] mb-10">
+                <div className="flex flex-row justify-center items-center gap-3 sm:gap-4 mb-6 sm:mb-10">
                     <button
                         onClick={handlePrevious}
                         disabled={!canGoPrevious}
-                        className={`p-2 rounded-full transition-colors ${
+                        className={`p-1.5 sm:p-2 rounded-full transition-colors ${
                             canGoPrevious
                                 ? 'bg-[#049047] text-white hover:bg-[#037a3d]'
                                 : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                         }`}
                         aria-label="Previous images"
                     >
-                        <BiChevronLeft className="w-[18px] h-[18px]" />
+                        <BiChevronLeft className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                     </button>
 
-                    <div className="flex gap-[8px]">
+                    <div className="flex gap-2">
                         {Array.from({ length: maxStartIndex + 1 }, (_, index) => (
                             <button
                                 key={index}
                                 onClick={() => onIndexChange(index)}
-                                className={`w-[8px] h-[8px] rounded-full transition-colors ${
+                                className={`w-2 h-2 rounded-full transition-colors ${
                                     index === currentIndex ? 'bg-[#049047]' : 'bg-gray-300'
                                 }`}
                                 aria-label={`Go to image set ${index + 1}`}
@@ -133,14 +133,14 @@ const ImageGallery = React.memo(({
                     <button
                         onClick={handleNext}
                         disabled={!canGoNext}
-                        className={`p-2 rounded-full transition-colors ${
+                        className={`p-1.5 sm:p-2 rounded-full transition-colors ${
                             canGoNext
                                 ? 'bg-[#049047] text-white hover:bg-[#037a3d]'
                                 : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                         }`}
                         aria-label="Next images"
                     >
-                        <BiChevronRight className="w-[18px] h-[18px]" />
+                        <BiChevronRight className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                     </button>
                 </div>
             )}
@@ -152,11 +152,11 @@ ImageGallery.displayName = 'ImageGallery';
 
 // Quantity Selector Component
 const QuantitySelector = React.memo(({ quantity, onIncrement, onDecrement }) => (
-    <div className="flex items-right justify-end mt-[24px] mb-[32px] gap-[24px]">
+    <div className="flex items-center justify-center sm:justify-end mt-4 sm:mt-6 mb-6 sm:mb-8 gap-4 sm:gap-6">
         <div className="flex items-center overflow-hidden">
             <button
                 onClick={onDecrement}
-                className={`w-[40px] h-[40px] flex items-center justify-center text-[24px] transition-colors duration-200 ${
+                className={`w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center text-lg sm:text-xl xl:text-2xl transition-colors duration-200 ${
                     quantity === 1
                         ? "text-gray-400 cursor-not-allowed"
                         : "text-gray-600 hover:text-gray-800 cursor-pointer"
@@ -166,12 +166,12 @@ const QuantitySelector = React.memo(({ quantity, onIncrement, onDecrement }) => 
             >
                 <FontAwesomeIcon icon={faSquareMinus} />
             </button>
-            <div className="w-[60px] h-[40px] flex items-center justify-center text-[24px] border-none outline-none text-center poppins-text">
+            <div className="w-12 h-8 sm:w-15 sm:h-10 flex items-center justify-center text-lg sm:text-xl xl:text-2xl border-none outline-none text-center poppins-text">
                 {quantity}
             </div>
             <button
                 onClick={onIncrement}
-                className="w-[40px] h-[40px] flex items-center justify-center text-[24px] text-gray-600 hover:text-gray-800 transition-colors duration-200 cursor-pointer"
+                className="w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center text-lg sm:text-xl xl:text-2xl text-gray-600 hover:text-gray-800 transition-colors duration-200 cursor-pointer"
                 aria-label="Increase quantity"
             >
                 <FontAwesomeIcon icon={faSquarePlus} />
@@ -389,8 +389,8 @@ const Product = React.memo(() => {
     // Error state
     if (error) {
         return (
-            <div className="mt-[103px] px-[48px] text-center">
-                <div className="text-red-500 text-lg mb-4">Error: {error}</div>
+            <div className="mt-[103px] px-4 sm:px-6 xl:px-[48px] text-center">
+                <div className="text-red-500 text-base sm:text-lg mb-4">Error: {error}</div>
                 <button
                     onClick={fetchData}
                     className="px-4 py-2 bg-[#049047] text-white rounded hover:bg-[#065a34] transition-colors"
@@ -409,63 +409,65 @@ const Product = React.memo(() => {
     // No product found
     if (!product) {
         return (
-            <div className="mt-[103px] px-[48px] text-center text-[18px] font-medium h-[80vh] flex items-center justify-center">
+            <div className="mt-[103px] px-4 sm:px-6 xl:px-[48px] text-center text-base sm:text-lg font-medium h-[60vh] sm:h-[80vh] flex items-center justify-center">
                 Product not found
             </div>
         );
     }
 
     return (
-        <div className="mt-[103px] px-[48px]">
+        <div className="mt-[103px] px-4 sm:px-6 xl:px-[48px]">
             {/* Navigation */}
-            <div className="mt-[16px]">
+            <div className="mt-4">
                 {category && (
                     <button
-                        className="flex flex-row items-center gap-[4px] text-[14px] font-medium roboto-text text-[#049047] cursor-pointer hover:text-[#065a34] transition-colors"
+                        className="flex flex-row items-center gap-1 text-sm font-medium roboto-text text-[#049047] cursor-pointer hover:text-[#065a34] transition-colors"
                         onClick={handleGoBack}
                         aria-label="Go back to category"
                     >
-                        <BiChevronLeft className="w-[18px] h-[22px]" />
+                        <BiChevronLeft className="w-4 h-5 sm:w-[18px] sm:h-[22px]" />
                         Go Back
                     </button>
                 )}
             </div>
 
             {/* Product Details */}
-            <div className="flex flex-row justify-center gap-[24px] mt-[20px]">
+            <div className="flex flex-col xl:flex-row justify-center gap-6 xl:gap-[24px] mt-5 xl:mt-[20px]">
                 {/* Left Column - Images and Actions */}
-                <div className="w-[30%]">
+                <div className="w-full xl:w-[30%] flex flex-col items-center xl:items-start">
                     {/* Main Product Image */}
-                    <div className="relative w-[320px] h-[320px] mx-auto mb-[48px]">
+                    <div className="relative w-64 h-64 sm:w-80 sm:h-80 xl:w-[300px] xl:h-[300px] 2xl:w-[320px] 2xl:h-[320px] mx-auto mb-8 sm:mb-10 xl:mb-[48px]">
                         {!imageError && displayImage ? (
                             <Image
                                 src={displayImage}
                                 alt={product.name}
                                 fill
-                                sizes="320px"
+                                sizes="(max-width: 768px) 256px, (max-width: 1024px) 320px, 320px"
                                 className="object-cover rounded-xl"
                                 onError={() => setImageError(true)}
                                 priority
                             />
                         ) : (
                             <div className="w-full h-full bg-gray-200 rounded-xl flex items-center justify-center">
-                                <span className="text-gray-500">Image not available</span>
+                                <span className="text-gray-500 text-sm sm:text-base">Image not available</span>
                             </div>
                         )}
                     </div>
 
                     {/* Image Gallery */}
-                    <ImageGallery
-                        galleryImages={galleryImages}
-                        displayImage={displayImage}
-                        onImageChange={handleImageChange}
-                        productName={product.name}
-                        currentIndex={currentGalleryIndex}
-                        onIndexChange={handleGalleryIndexChange}
-                    />
+                    <div className="w-full max-w-sm xl:max-w-none">
+                        <ImageGallery
+                            galleryImages={galleryImages}
+                            displayImage={displayImage}
+                            onImageChange={handleImageChange}
+                            productName={product.name}
+                            currentIndex={currentGalleryIndex}
+                            onIndexChange={handleGalleryIndexChange}
+                        />
+                    </div>
 
                     {/* Price */}
-                    <div className="poppins-text font-semibold text-[32px] tracking-widest">
+                    <div className="poppins-text font-semibold text-2xl sm:text-3xl xl:text-[30px] 2xl:text-[32px] tracking-widest text-center xl:text-left mt-4 xl:mt-0">
                         Rs. {formattedPrice}
                     </div>
 
@@ -477,9 +479,9 @@ const Product = React.memo(() => {
                     />
 
                     {/* Action Buttons */}
-                    <div className="flex flex-row justify-between gap-2 mt-[32px]">
+                    <div className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-2 mt-6 sm:mt-8 w-full max-w-sm xl:max-w-none">
                         <button
-                            className={`cursor-pointer flex-1 py-4 text-center font-medium text-[16px] text-white roboto-text rounded-lg transition-colors duration-300 ${
+                            className={`cursor-pointer flex-1 py-3 sm:py-4 text-center font-medium text-sm sm:text-base text-white roboto-text rounded-lg transition-colors duration-300 ${
                                 isAddingToCart
                                     ? 'bg-gray-400 cursor-not-allowed'
                                     : 'bg-[#097E41] hover:bg-[#049047]'
@@ -490,7 +492,7 @@ const Product = React.memo(() => {
                             {isAddingToCart ? 'Adding...' : 'Add to Cart'}
                         </button>
                         <button
-                            className="cursor-pointer flex-1 bg-[#097E41] py-4 text-center font-medium text-[16px] text-white roboto-text rounded-lg hover:bg-[#049047] transition-colors duration-300"
+                            className="cursor-pointer flex-1 bg-[#097E41] py-3 sm:py-4 text-center font-medium text-sm sm:text-base text-white roboto-text rounded-lg hover:bg-[#049047] transition-colors duration-300"
                             onClick={handleBuyNow}
                         >
                             Buy Now
@@ -498,27 +500,33 @@ const Product = React.memo(() => {
                     </div>
 
                     {/* Compare Button */}
-                    <button className="w-full mt-[48px] py-4 text-center font-medium text-[16px] text-[#049047] roboto-text rounded-lg border border-[#049047] hover:bg-white transition-colors duration-200">
+                    <button className="w-full max-w-sm xl:max-w-none mt-8 sm:mt-12 py-3 sm:py-4 text-center font-medium text-sm sm:text-base text-[#049047] roboto-text rounded-lg border border-[#049047] hover:bg-white transition-colors duration-200">
                         Compare
                     </button>
                 </div>
 
                 {/* Right Column - Product Information */}
-                <div className="w-fit ml-10">
-                    <div className="font-semibold text-[32px] poppins-text tracking-wide mb-[24px]">
-                        {product.name} <br /> {product.shortDescription}
+                <div className="w-full xl:w-[60%] xl:ml-10 mt-8 xl:mt-0">
+                    <div className="font-semibold text-xl sm:text-2xl xl:text-[28px] 2xl:text-[32px] poppins-text tracking-wide mb-4 sm:mb-6 text-center xl:text-left">
+                        {product.name} <br className="hidden sm:block" />
+                        <span className="block sm:inline">{product.shortDescription}</span>
                     </div>
-                    <div className="uppercase font-semibold text-[24px] tracking-wide poppins-text text-[#606060]">
+                    <div className="uppercase font-semibold text-lg sm:text-xl xl:text-[20px] 2xl:text-[24px] tracking-wide poppins-text text-[#606060] text-center xl:text-left mb-4 sm:mb-6">
                         Product code: {product.code}
                     </div>
-                    <SpecificationTable specifications={product.specification} />
-                    <div className="mt-[42px] poppins-text font-semibold text-[18px] tracking-wider uppercase">
+
+                    {/* Specifications Table - Make it responsive */}
+                    <div className="overflow-x-auto">
+                        <SpecificationTable specifications={product.specification} />
+                    </div>
+
+                    <div className="mt-6 sm:mt-8 xl:mt-[42px] poppins-text font-semibold text-base sm:text-lg tracking-wider uppercase text-center xl:text-left">
                         {product.warranty}
                     </div>
-                    <div className="mt-[28px] text-[16px] tracking-widest">
+                    <div className="mt-4 sm:mt-6 xl:mt-[28px] text-sm sm:text-base tracking-widest text-center xl:text-left">
                         <p className="uppercase leading-loose">sku: {product.sku}</p>
                         {category && subcategory && (
-                            <p>
+                            <p className="break-words">
                                 Categories: {category.name}, {subcategory.name}
                                 {sub2category && `, ${sub2category.name}`}
                             </p>
@@ -531,10 +539,10 @@ const Product = React.memo(() => {
             {toggleCheckout && (
                 <div
                     ref={checkoutRef}
-                    className="relative p-10 mt-13 mx-10 rounded-lg bg-white shadow overflow-hidden"
+                    className="relative p-4 sm:p-6 xl:p-10 mt-8 sm:mt-10 xl:mt-13 mx-2 sm:mx-4 xl:mx-10 rounded-lg bg-white shadow overflow-hidden"
                 >
                     <button
-                        className="absolute top-4 right-4 text-gray-500 hover:text-black text-2xl font-bold cursor-pointer"
+                        className="absolute top-2 right-2 sm:top-4 sm:right-4 text-gray-500 hover:text-black text-xl sm:text-2xl font-bold cursor-pointer z-10"
                         onClick={handleCloseCheckout}
                         aria-label="Close checkout"
                     >
@@ -550,16 +558,16 @@ const Product = React.memo(() => {
             )}
 
             {/* Related Products */}
-            <div className="mt-[100px] mb-[78px]">
-                <div className="uppercase font-semibold text-[24px] tracking-wide mb-[42px] poppins-text text-[#606060]">
+            <div className="mt-16 sm:mt-20 xl:mt-[100px] mb-12 sm:mb-16 xl:mb-[78px]">
+                <div className="uppercase font-semibold text-lg sm:text-xl xl:text-[24px] tracking-wide mb-6 sm:mb-8 xl:mb-[42px] poppins-text text-[#606060] text-center xl:text-left">
                     related products
                 </div>
                 {relatedLoading ? (
-                    <div className="text-center text-[16px] font-medium text-gray-500">
+                    <div className="text-center text-sm sm:text-base font-medium text-gray-500">
                         Loading related products...
                     </div>
                 ) : relatedProducts.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-[48px]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8 xl:gap-[48px]">
                         {relatedProducts
                             .filter(item => item.id !== product.id)
                             .map(item => (

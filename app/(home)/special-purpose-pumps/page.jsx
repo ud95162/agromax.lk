@@ -78,8 +78,10 @@ function SpecialPurposePage() {
     return (
         <div>
             <div className="bg-[url('/products.png')] bg-cover bg-center h-[50vh] flex items-end">
-                <div
-                    className="poppins-text font-bold text-[80px] text-white leading-[90px] pl-[80px] pb-[40px]">
+                <div className={"poppins-text font-bold text-[40px] " +
+                    " lg:text-[80px] text-white" +
+                    " leading-[50px] md:leading-[70px] lg:leading-[90px]" +
+                    " pl-[40px] lg:pl-[80px] pb-[20px] lg:pb-[40px]"}>
                     Special Purpose
                     <span className="text-[#97D66B] ml-5"> Pumps </span>
                 </div>
@@ -97,7 +99,7 @@ function SpecialPurposePage() {
 
             <div className="mt-[32px] px-[48px] flex flex-col gap-[32px] mb-15">
                 <div
-                    className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-[48px]">
+                    className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-[48px]">
                     {pumps.map((product) => (
                         <div key={product.name} className="flex justify-center">
                             <SpecialPurposeCardSmall product={product}/>

@@ -30,7 +30,7 @@ function HeroSection() {
 
             {/* Overlay Text */}
             <div className="absolute items-start justify-start flex flex-col px-16 gap-10 bottom-4 pb-16">
-                <h1 className="poppins-text font-bold leading-[90px] text-[80px] text-[#EEEEEE] pt-16 text-left flex flex-col">
+                <h1 className="poppins-text font-bold leading-[35px] md:leading-[90px] text-[25px] md:text-[80px] text-[#EEEEEE] pt-16 text-left flex flex-col">
                     The Trusted <span className="text-[#97D66B]">Water-Pumping</span> Solutions
                 </h1>
                 <Button text={"Explore"} onClick={() => router.push("/products")}/>

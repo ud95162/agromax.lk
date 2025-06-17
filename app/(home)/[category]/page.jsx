@@ -136,7 +136,10 @@ const CategoryPage = React.memo(() => {
         <div>
             {/* Hero Section */}
             <div className="bg-[url('/products.png')] bg-cover bg-center h-[50vh] flex items-end">
-                <div className="poppins-text font-bold text-[80px] text-white leading-[90px] pl-[80px] pb-[40px]">
+                <div className={"poppins-text font-bold text-[40px] " +
+                    " lg:text-[80px] text-white" +
+                    " leading-[50px] md:leading-[70px] lg:leading-[90px]" +
+                    " pl-[40px] lg:pl-[80px] pb-[20px] lg:pb-[40px]"}>
                     {titleStart}
                     <span className="text-[#97D66B] ml-5">
                         {titleEnd}

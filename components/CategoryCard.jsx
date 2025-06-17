@@ -34,8 +34,10 @@ const CategoryCard = React.memo(({ category, sub = false }) => {
 
         if (width < 640) {
             setMaxVisible(2);
+        }  else if (width < 1025) {
+            setMaxVisible(3); // lg
         } else {
-            setMaxVisible(4);
+            setMaxVisible(4); // xl and above
         }
     }, []);
 
@@ -62,7 +64,7 @@ const CategoryCard = React.memo(({ category, sub = false }) => {
     if (loading) {
         return (
             <div className="flex flex-col gap-[42px]">
-                <div className="poppins-text font-semibold text-[36px] text-[#606060] uppercase text-center">
+                <div className="poppins-text font-semibold text-[24px] md:text-[30px] lg:text-[36px] text-[#606060] uppercase text-center">
                     {category.name}
                 </div>
                 <div className="text-center text-[#049047] py-10">Loading products...</div>
@@ -72,11 +74,11 @@ const CategoryCard = React.memo(({ category, sub = false }) => {
 
     return (
         <div className="flex flex-col gap-[42px]">
-            <div className="poppins-text font-semibold text-[36px] text-[#606060] uppercase text-center">
+            <div className="poppins-text font-semibold text-[24px] md:text-[30px] lg:text-[36px] text-[#606060] uppercase text-center">
                 {category.name}
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-[48px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3  xl:grid-cols-4 gap-[48px]">
                 {visibleProducts.map((product) => (
                     <div key={product.id} className="flex justify-center">
                         <ProductCard product={product} />

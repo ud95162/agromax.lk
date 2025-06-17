@@ -227,7 +227,7 @@ export async function GET(req) {
         // Get all cart items with product info including imageUrl
         const cartItems = await db.executeQuery({
             query: `
-                SELECT ci.id, ci.addedAt, ci.quantity, p.id as productId,  p.discountprice, p.regularprice, p.imageUrl
+                SELECT ci.id, ci.addedAt, ci.quantity, p.id as productId,  p.discountprice, p.regularprice, p.imageUrl, p.name
                 FROM cart_items ci
                          JOIN products p ON ci.productId = p.id
                 WHERE ci.cartId = ?

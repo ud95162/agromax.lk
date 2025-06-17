@@ -14,19 +14,24 @@ export function AdminAuthProvider({ children }) {
 
     useEffect(() => {
         const checkAuth = () => {
-            // Check both localStorage and sessionStorage for compatibility
+            // Remove localStorage if browser was closed
+            if (!sessionStorage.getItem('tabOpen')) {
+                localStorage.removeItem('adminLoggedIn');
+                localStorage.removeItem('adminToken');
+                localStorage.removeItem('adminUser');
+            }
+            sessionStorage.setItem('tabOpen', 'true'); // mark as open
+
             const isLoggedIn = localStorage.getItem('adminLoggedIn') || sessionStorage.getItem('adminLoggedIn');
             const token = localStorage.getItem('adminToken') || sessionStorage.getItem('adminToken');
 
             if (isLoggedIn === 'true' && token) {
                 setIsAuthenticated(true);
-                // If on login page and authenticated, redirect to dashboard
                 if (pathname === '/admin') {
                     router.push('/admin/dashboard');
                 }
             } else {
                 setIsAuthenticated(false);
-                // If not on login page and not authenticated, redirect to login
                 if (pathname !== '/admin' && pathname.startsWith('/admin')) {
                     router.push('/admin');
                 }
@@ -36,7 +41,6 @@ export function AdminAuthProvider({ children }) {
 
         checkAuth();
 
-        // Listen for storage changes (useful for logout from other tabs)
         const handleStorageChange = (e) => {
             if (e.key === 'adminLoggedIn' || e.key === 'adminToken') {
                 checkAuth();

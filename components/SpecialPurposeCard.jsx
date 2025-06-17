@@ -89,9 +89,9 @@ function SpecialPurposeCard(props) {
         if (width < 640) {
             setMaxVisible(2); // sm
         } else if (width < 768) {
-            setMaxVisible(4); // md
-        } else if (width < 1024) {
-            setMaxVisible(4); // lg
+            setMaxVisible(2); // md
+        } else if (width < 1025) {
+            setMaxVisible(3); // lg
         } else {
             setMaxVisible(4); // xl and above
         }
@@ -102,11 +102,11 @@ function SpecialPurposeCard(props) {
     return (
         <div className="flex flex-col gap-[42px]">
             <div
-                className="poppins-text font-semibold text-[36px] text-[#606060] uppercase text-center">
+                className="poppins-text font-semibold text-[24px] md:text-[30px] lg:text-[36px] text-[#606060] uppercase text-center">
                 special purpose pumps
             </div>
             <div
-                className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-[48px]">
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[48px]">
                 {visibleProducts.map((product) => (
                     <div key={product.name} className="flex justify-center">
                         <SpecialPurposeCardSmall product={product} />

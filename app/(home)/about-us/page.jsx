@@ -12,8 +12,8 @@ function AboutUs() {
 
     const Card = ({num, title}) => {
         return(
-            <div className="w-[280px] bg-white rounded-md py-2">
-                <div className="poppins-text font-semibold tracking-wide text-[72px] flex justify-center text-[#97D66B]">{num}</div>
+            <div className="w-[280px] bg-white rounded-md py-2 mx-auto">
+                <div className="poppins-text font-semibold tracking-wide text-[42px] lg:text-[72px] flex justify-center text-[#97D66B]">{num}</div>
                 <div className="flex justify-center poppins-text text-[16px]">{title}</div>
             </div>
         );
@@ -21,18 +21,29 @@ function AboutUs() {
     return (
         <div >
             <div className="bg-[url('/about-us.png')] bg-cover bg-center h-[50vh] flex items-end">
-                <div className={"poppins-text font-bold text-[80px] text-white leading-[90px] pl-[80px] pb-[40px]"}>
+                <div className={"poppins-text font-bold text-[60px] " +
+                    " lg:text-[80px] text-white" +
+                    " leading-[90px]" +
+                    " pl-[40px] lg:pl-[80px] pb-[20px] lg:pb-[40px]"}>
                     About
                     <span className={"text-[#97D66B] ml-5"}>Us</span>
                 </div>
             </div>
 
             <div className="bg-white">
-                <div className={"pt-[84px] px-[80px]"}>
-                    <div className={"uppercase poppins-text font-semibold text-[40px] tracking-wide flex justify-center"}>
+                <div className={"pt-[70px] md:pt-[76px] lg:pt-[84px] px-[30px] md:px-[50px]" +
+                    " lg:px-[80px]"}>
+                    <div className={"uppercase poppins-text font-semibold text-[28px]" +
+                        " md:text-[35px]" +
+                        " lg:text-[40px]" +
+                        " tracking-wide flex justify-center"}>
                         Welcome to Agromax
                     </div>
-                    <p className={"mt-[42px] roboto-text text-[20px] leading-[33px] text-[#606060] text-justify"}>
+                    <p className={"mt-[30px] md:mt-[36px] lg:mt-[42px] roboto-text text-[14px]" +
+                        " md:text-[16px]" +
+                        " lg:text-[20px]" +
+                        " leading-[33px]" +
+                        " text-[#606060] text-justify"}>
                         Your premier destination for water-pumping solutions. With over two decades
                         of experience and expertise in the field, we have continually pushed the
                         boundaries of innovation to deliver top-notch pumping solutions tailored
@@ -46,10 +57,10 @@ function AboutUs() {
                         we redefine water-pumping solutions and elevate industry standards.
                     </p>
 
-                    <div className="poppins-text font-semibold text-[40px] tracking-wide uppercase mt-[64px]">
+                    <div className="poppins-text font-semibold text-[28px] md:text-[35px] lg:text-[40px] tracking-wide uppercase mt-[64px]">
                         Why Agromax
                     </div>
-                    <div className="flex flex-row justify-around mt-[48px]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2  md:grid-cols-4 gap-[32px] mt-[48px]">
                         <div className="flex flex-col gap-5 items-center">
                             <div>
                                 <Image
@@ -105,11 +116,11 @@ function AboutUs() {
                     </div>
                 </div>
 
-                <div className="bg-[url('/about-us-main-2.png')] bg-cover bg-center px-[80px] py-[70px] mt-[64px]">
-                    <div className="uppercase poppins-text text-[40px] text-white font-semibold tracking-wide">
+                <div className="bg-[url('/about-us-main-2.png')] bg-cover bg-center px-[30px] md:px-[50px] lg:px-[80px] py-[70px] mt-[64px]">
+                    <div className="uppercase poppins-text text-[28px] md:text-[35px] lg:text-[40px] text-white font-semibold tracking-wide">
                         How we do it?
                     </div>
-                    <p className="text-[#EDEDED] roboto-text text-[20px] leading-[33px] text-justify mt-[48px]">
+                    <p className="text-[#EDEDED] roboto-text leading-[33px] text-justify mt-[30px] md:mt-[36px] lg:mt-[42px] text-[14px] md:text-[16px] lg:text-[20px] leading-[33px]">
                         Welcome to Agromax, where every product is crafted with precision and care to meet
                         international standards, ensuring the protection of the environment and the health
                         and safety of our customers. Our commitment to excellence extends to providing highly
@@ -124,11 +135,12 @@ function AboutUs() {
             </div>
 
 
-                <div className="flex flex-row justify-around mt-[64px] mb-[64px]">
-                    {cardData.map((card) => (
-                        <Card num={card.num} title={card.title} key={card.title}/>
-                    ))}
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[32px] mt-[64px] mb-[64px] mx-auto">
+                {cardData.map((card) => (
+                    <Card num={card.num} title={card.title} key={card.title} />
+                ))}
+            </div>
+
 
         </div>
     );

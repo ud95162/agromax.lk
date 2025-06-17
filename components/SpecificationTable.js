@@ -1,11 +1,9 @@
-import {Fragment} from "react";
+import { Fragment } from "react";
 
 const SpecificationTable = ({ specifications }) => {
-    // Clean and parse the string into a JSON object
     let parsedSpecifications = {};
 
     try {
-        // Remove tab characters (\\t) and parse the JSON string
         const cleanedSpecStr = specifications.replace(/\\t/g, '');
         parsedSpecifications = JSON.parse(cleanedSpecStr);
         console.log("Parsed specifications:", parsedSpecifications);
@@ -14,21 +12,23 @@ const SpecificationTable = ({ specifications }) => {
     }
 
     return (
-        <div className="mt-10 w-[825px]">
-            <div className="uppercase font-semibold text-[18px] tracking-wider ml-[64px] mb-4">
+        <div className="mt-10 w-full overflow-x-auto px-4 sm:px-6 lg:px-8">
+            <div className="uppercase font-semibold text-[18px] sm:text-[20px] tracking-wider mb-4">
                 Specifications
             </div>
-            <div className="ml-[64px] poppins-text text-[16px] tracking-wider text-black">
+            <div className="poppins-text text-[14px] sm:text-[16px] tracking-wide text-black min-w-[320px]">
                 {Object.entries(parsedSpecifications).map(([key, value], keyIndex) => (
-                    <div key={key}>
+                    <div key={key} className="mb-3">
                         {typeof value === 'object' ? (
-                            <div className="grid " style={{gridTemplateColumns: '1fr 1fr 1fr'}}>
-                                {/* Key column - spans all rows for this key */}
-                                <div className=" uppercase flex items-center py-2"
-                                     style={{
-                                         gridRow: `1 / span ${Object.keys(value).length}`,
-                                         gridColumn: '1'
-                                     }}>
+                            <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr]">
+                                {/* Main key cell */}
+                                <div
+                                    className="uppercase flex items-center py-2 border-b border-gray-300 sm:border-none"
+                                    style={{
+                                        gridRow: `1 / span ${Object.keys(value).length}`,
+                                        gridColumn: '1'
+                                    }}
+                                >
                                     {key}
                                 </div>
 
@@ -40,7 +40,7 @@ const SpecificationTable = ({ specifications }) => {
                                     return (
                                         <Fragment key={subKey}>
                                             <div
-                                                className={`flex items-center justify-center py-2 text-center ${borderClass}`}
+                                                className={`py-2 text-center sm:text-left ${borderClass}`}
                                                 style={{
                                                     gridRow: `${subIndex + 1}`,
                                                     gridColumn: '2'
@@ -49,7 +49,7 @@ const SpecificationTable = ({ specifications }) => {
                                                 {subKey}
                                             </div>
                                             <div
-                                                className={`flex items-center justify-end py-2 text-right ${borderClass}`}
+                                                className={`py-2 text-right ${borderClass}`}
                                                 style={{
                                                     gridRow: `${subIndex + 1}`,
                                                     gridColumn: '3'
@@ -62,23 +62,24 @@ const SpecificationTable = ({ specifications }) => {
                                 })}
                             </div>
                         ) : (
-                            <div className="grid grid-cols-3 gap-x-8 py-2">
-                                <div className="  uppercase  flex items-center">{key}</div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 py-2">
+                                <div className="uppercase flex items-center">{key}</div>
                                 <div></div>
-                                <div className="flex items-center justify-end text-right"
-                                >{value}</div>
+                                <div className="flex items-center justify-end text-right">
+                                    {value}
+                                </div>
                             </div>
                         )}
-                        {/* Line between different keys (except last one) */}
+
+                        {/* Divider */}
                         {keyIndex < Object.keys(parsedSpecifications).length - 1 && (
-                            <div className="border-b border-gray-400 my-3"></div>
+                            <div className="border-b border-gray-300 mt-3"></div>
                         )}
                     </div>
                 ))}
             </div>
         </div>
     );
-
 };
 
 export default SpecificationTable;
