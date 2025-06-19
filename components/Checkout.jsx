@@ -4,7 +4,7 @@ import {toast} from "react-hot-toast";
 function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartItems}) {
     const [orderItems, setOrderItems] = useState([]);
     const [formData, setFormData] = useState({
-        userId: 3,
+        userId: -1,
         paymentMethod: '',
         billingName: '',
         billingAddress: '',

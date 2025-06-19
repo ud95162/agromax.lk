@@ -75,7 +75,10 @@ export async function POST(request) {
             imageUrl,
             regularPrice,
             discountPrice,
-            galleryImages = []
+            galleryImages = [],
+            warranty,
+            code,
+            sku
         } = body;
 
         // Validation
@@ -127,8 +130,8 @@ export async function POST(request) {
         const insertProductQuery = `
             INSERT INTO products (subCategoryId, name, description, shortDescription,
                                   specification, slug, isFeatured, isStock, stock,
-                                  isSelling, imageUrl, regularPrice, discountPrice)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                  isSelling, imageUrl, regularPrice, discountPrice, warranty, code, sku)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
 
         const productValues = [
@@ -144,7 +147,10 @@ export async function POST(request) {
             Boolean(isSelling),
             imageUrl || null,
             parseFloat(regularPrice),
-            discountPrice ? parseFloat(discountPrice) : null
+            discountPrice ? parseFloat(discountPrice) : null,
+            warranty,
+            code,
+            sku
         ];
 
         const [productResult] = await connection.execute(insertProductQuery, productValues);

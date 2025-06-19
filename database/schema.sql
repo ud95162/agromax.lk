@@ -89,6 +89,7 @@ CREATE TABLE IF NOT EXISTS orders (
     shippingName VARCHAR(100),
     shippingAddress TEXT,
     shippingPhone VARCHAR(50),
+    email VARCHAR(100),
 
     -- Billing details
     billingName VARCHAR(100),
@@ -138,3 +139,10 @@ CREATE TABLE IF NOT EXISTS cart_items (
                                           FOREIGN KEY (cartId) REFERENCES carts(id) ON DELETE CASCADE,
     FOREIGN KEY (productId) REFERENCES products(id) ON DELETE CASCADE
     );
+
+
+INSERT INTO users (
+    id, name, email, password, contactNumber, address, role, dateOfBirth, isActive, createdAt, updatedAt
+) VALUES (
+    -1, 'Guest User', 'guest@agromax.com', 'guest', NULL, NULL, 'user', NULL, TRUE, NOW(), NOW()
+);

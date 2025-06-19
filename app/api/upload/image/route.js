@@ -31,7 +31,8 @@ export async function POST(request) {
 
     // Return the full URL for accessing the image
     // You'll need to replace this with your actual domain in production
-    const imageUrl = `http://localhost:3000/api/uploads/${uniqueFilename}`;
+    const BASE_URL = request.nextUrl.origin
+    const imageUrl = `${BASE_URL}/api/uploads/${uniqueFilename}`;
     return NextResponse.json({ imageUrl });
   } catch (error) {
     console.error("Error uploading file:", error);

@@ -82,7 +82,10 @@ export async function PUT(request, {params}) {
             imageUrl,
             regularPrice,
             discountPrice,
-            galleryImages
+            galleryImages,
+            warranty,
+            code,
+            sku
         } = body;
 
         // Validate required fields
@@ -171,7 +174,10 @@ export async function PUT(request, {params}) {
                 isSelling        = ?,
                 imageUrl         = ?,
                 regularPrice     = ?,
-                discountPrice    = ?
+                discountPrice    = ?,
+                warranty = ?,
+                code = ?,
+                sku = ?
             WHERE id = ?
         `;
 
@@ -189,6 +195,9 @@ export async function PUT(request, {params}) {
             imageUrl || null,
             parseFloat(regularPrice),
             discountPrice ? parseFloat(discountPrice) : null,
+            warranty,
+            code,
+            sku,
             productId
         ];
 
