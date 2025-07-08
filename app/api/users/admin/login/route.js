@@ -43,7 +43,7 @@ export async function POST(request) {
                 email: user[0].email,
                 role: user[0].role,
             },
-            process.env.JWT_SECRET,
+            process.env.JWT_SECRET || "dafvgaefveaqwertyuioplkjhgfdsazxcvbnm,.",
             {
                 expiresIn: "7d",
             }

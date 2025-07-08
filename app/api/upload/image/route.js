@@ -4,7 +4,7 @@ import { join } from "path";
 import { existsSync } from "fs";
 
 // Define the upload directory outside the project
-const UPLOAD_DIR = process.env.UPLOAD_DIR || "/Users/naazz/Downloads/game-topup-uploads"
+const UPLOAD_DIR = process.env.UPLOAD_DIR || "/var/www/agromax-uploads";
 
 export async function POST(request) {
   try {
@@ -31,7 +31,9 @@ export async function POST(request) {
 
     // Return the full URL for accessing the image
     // You'll need to replace this with your actual domain in production
-    const BASE_URL = request.nextUrl.origin
+    // const BASE_URL = request.nextUrl.origin
+    const BASE_URL = 'http://62.72.56.175:5001'
+
     const imageUrl = `${BASE_URL}/api/uploads/${uniqueFilename}`;
     return NextResponse.json({ imageUrl });
   } catch (error) {

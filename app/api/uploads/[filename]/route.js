@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { readFile } from "fs/promises";
 import { join } from "path";
 
-const UPLOAD_DIR = process.env.UPLOAD_DIR || "/Users/naazz/Desktop/uploads";
+const UPLOAD_DIR = process.env.UPLOAD_DIR || "/var/www/agromax-uploads";
 
 export async function GET(request, {params}) {
   try {
