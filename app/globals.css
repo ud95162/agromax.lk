@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+
+  --font-inter: 'Inter', sans-serif;
+  --font-roboto: 'Roboto', sans-serif;
+  --font-poppins: 'Poppins', sans-serif;
+  --font-robotoCondensed: 'Roboto_Condensed', sans-serif;
+  --primary-color: #097E41;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  @apply bg-[#EEEEEE] text-black;
+}
+
+.roboto-text {
+  font-family: var(--font-roboto), serif;
+}
+
+.poppins-text {
+  font-family: var(--font-poppins), serif;
+}
+
+.roboto-condensed {
+  font-family: var(--font-robotoCondensed), serif;
+}
+
+.adminButton {
+  @apply bg-[#097E41] text-white font-medium px-4 py-2 rounded-lg flex items-center gap-2 shadow-sm hover:shadow-md cursor-pointer;
+}
+
+.adminButtonCancel {
+  @apply bg-white text-black font-medium px-4 py-2 rounded-lg flex items-center gap-2 shadow-sm hover:shadow-md cursor-pointer
+  hover:bg-red-700 hover:text-white border border-gray-300 transition-colors duration-200 ease-in-out;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+
