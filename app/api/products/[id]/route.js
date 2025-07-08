@@ -144,21 +144,6 @@ export async function PUT(request, {params}) {
             }, {status: 400});
         }
 
-        const slug = name.toLowerCase().replace(/\s+/g, "-");
-
-        // Check for slug conflict (except current product)
-        const slugCheck = await executeQuery({
-            query: "SELECT id FROM products WHERE slug = ? AND id != ?",
-            values: [slug, productId]
-        });
-
-        if (slugCheck.length > 0) {
-            return Response.json({
-                success: false,
-                message: "Another product with this slug already exists"
-            }, {status: 400});
-        }
-
         // Update product
         const updateQuery = `
             UPDATE products
@@ -167,7 +152,6 @@ export async function PUT(request, {params}) {
                 description      = ?,
                 shortDescription = ?,
                 specification    = ?,
-                slug             = ?,
                 isFeatured       = ?,
                 isStock          = ?,
                 stock            = ?,
@@ -187,7 +171,6 @@ export async function PUT(request, {params}) {
             description || null,
             shortDescription || null,
             specification || null,
-            slug,
             Boolean(isFeatured),
             Boolean(isStock),
             parseInt(stock) || 0,

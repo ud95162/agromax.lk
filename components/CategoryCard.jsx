@@ -61,7 +61,7 @@ const CategoryCard = React.memo(({ category, sub = false }) => {
 
     const showViewMore = !sub && products.length > maxVisible;
 
-    if (loading) {
+    if (loading && products.length > 0) {
         return (
             <div className="flex flex-col gap-[42px]">
                 <div className="poppins-text font-semibold text-[24px] md:text-[30px] lg:text-[36px] text-[#606060] uppercase text-center">
@@ -73,29 +73,36 @@ const CategoryCard = React.memo(({ category, sub = false }) => {
     }
 
     return (
-        <div className="flex flex-col gap-[42px]">
-            <div className="poppins-text font-semibold text-[24px] md:text-[30px] lg:text-[36px] text-[#606060] uppercase text-center">
-                {category.name}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3  xl:grid-cols-4 gap-[48px]">
-                {visibleProducts.map((product) => (
-                    <div key={product.id} className="flex justify-center">
-                        <ProductCard product={product} />
+        <>
+            {products.length === 0 ? (
+                <></>
+            ) : (
+                <div className="flex flex-col gap-[42px] mb-10">
+                    <div className="poppins-text font-semibold text-[24px] md:text-[30px] lg:text-[36px] text-[#606060] uppercase text-center">
+                        {category.name}
                     </div>
-                ))}
-            </div>
 
-            {showViewMore && (
-                <button
-                    onClick={handleViewMore}
-                    className="w-fit px-[20px] py-[10px] flex justify-center items-center text-[#049047] text-[16px] font-medium roboto-text cursor-pointer bg-white/30 hover:bg-white transition-colors duration-200 self-end rounded-[6px] border border-[#049047] mt-1"
-                >
-                    View More
-                </button>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3  xl:grid-cols-4 gap-[48px]">
+                        {visibleProducts.map((product) => (
+                            <div key={product.id} className="flex justify-center">
+                                <ProductCard product={product} />
+                            </div>
+                        ))}
+                    </div>
+
+                    {showViewMore && (
+                        <button
+                            onClick={handleViewMore}
+                            className="w-fit px-[20px] py-[10px] flex justify-center items-center text-[#049047] text-[16px] font-medium roboto-text cursor-pointer bg-white/30 hover:bg-white transition-colors duration-200 self-end rounded-[6px] border border-[#049047] mt-1"
+                        >
+                            View More
+                        </button>
+                    )}
+                </div>
             )}
-        </div>
+        </>
     );
+
 });
 
 CategoryCard.displayName = 'CategoryCard';

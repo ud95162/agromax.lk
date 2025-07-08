@@ -41,12 +41,20 @@ function SpecificationEditor({ specifications, onChange }) {
                     children: convertJsonToSpecs(value, key),
                 });
             } else {
+                let dataType = "text";
+                if (typeof value === "number") {
+                    dataType = "number";
+                } else if (Array.isArray(value)) {
+                    dataType = "list";
+                    value = value.join(", ");
+                }
+
                 result.push({
                     id: generateId(),
                     type: "field",
                     key,
                     value: value?.toString() || "",
-                    dataType: typeof value === "number" ? "number" : "text",
+                    dataType,
                 });
             }
         });
@@ -59,10 +67,15 @@ function SpecificationEditor({ specifications, onChange }) {
             if (spec.type === "group") {
                 const groupData = convertSpecsToJson(spec.children);
                 if (Object.keys(groupData).length > 0) result[spec.key] = groupData;
-            } else if (spec.key && spec.key.trim()) { // Only include fields with non-empty keys
+            } else if (spec.key && spec.key.trim()) {
                 let value = spec.value;
                 if (spec.dataType === "number" && value !== "" && !isNaN(value)) {
                     value = Number(value);
+                } else if (spec.dataType === "list" && typeof value === "string") {
+                    value = value
+                        .split(",")
+                        .map(item => item.trim())
+                        .filter(item => item.length > 0);
                 }
                 result[spec.key] = value;
             }
@@ -70,16 +83,13 @@ function SpecificationEditor({ specifications, onChange }) {
         return result;
     }, []);
 
-    // Updated function to handle spec updates and trigger onChange
     const updateSpecs = useCallback((newSpecs) => {
         setSpecs(newSpecs);
 
-        // Convert to JSON and call onChange
         const jsonData = convertSpecsToJson(newSpecs);
         const jsonString = Object.keys(jsonData).length > 0 ? JSON.stringify(jsonData) : "";
         lastOutputRef.current = jsonString;
 
-        // Use setTimeout to ensure the state update is complete
         setTimeout(() => {
             onChange(jsonString);
         }, 0);
@@ -111,7 +121,7 @@ function SpecificationEditor({ specifications, onChange }) {
             id: groupId,
             type: "group",
             key: "",
-            children: [{
+            children: [ {
                 id: generateId(),
                 type: "field",
                 key: "",
@@ -172,13 +182,23 @@ function SpecificationEditor({ specifications, onChange }) {
                     onChange={e => updateSpec(index, "key", e.target.value, parentIndex)}
                     className="px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500"
                 />
-                <input
-                    type={spec.dataType === "number" ? "number" : "text"}
-                    placeholder="Value"
-                    value={spec.value}
-                    onChange={e => updateSpec(index, "value", e.target.value, parentIndex)}
-                    className="px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500"
-                />
+                {spec.dataType === "list" ? (
+                    <textarea
+                        placeholder="Comma-separated list (e.g. item1, item2)"
+                        value={spec.value}
+                        onChange={e => updateSpec(index, "value", e.target.value, parentIndex)}
+                        className="px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500"
+                        rows={2}
+                    />
+                ) : (
+                    <input
+                        type={spec.dataType === "number" ? "number" : "text"}
+                        placeholder="Value"
+                        value={spec.value}
+                        onChange={e => updateSpec(index, "value", e.target.value, parentIndex)}
+                        className="px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500"
+                    />
+                )}
                 <select
                     value={spec.dataType}
                     onChange={e => updateSpec(index, "dataType", e.target.value, parentIndex)}
@@ -186,6 +206,7 @@ function SpecificationEditor({ specifications, onChange }) {
                 >
                     <option value="text">Text</option>
                     <option value="number">Number</option>
+                    <option value="list">List</option>
                 </select>
             </div>
             <button
