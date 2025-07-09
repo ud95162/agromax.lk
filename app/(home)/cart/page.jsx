@@ -179,7 +179,7 @@ function Cart() {
                         <h2 className="text-xl sm:text-2xl font-semibold text-gray-900 mb-3 sm:mb-4">Your cart is empty</h2>
                         <p className="text-gray-600 mb-6 sm:mb-8 text-sm sm:text-base">Looks like you haven't added any items to your cart yet.</p>
                         <button
-                            className="bg-[#097E41] hover:bg-[#049047] text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-medium transition-colors flex items-center gap-2 mx-auto text-sm sm:text-base"
+                            className="bg-[#097E41] hover:bg-[#049047] text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg font-medium transition-colors flex items-center gap-2 mx-auto text-sm sm:text-base cursor-pointer"
                             onClick={() => {
                                 router.push('/products')
                             }}

@@ -1,7 +1,19 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     images: {
-        domains: ['localhost'], // If you're serving images from localhost
+        remotePatterns: [
+            {
+                protocol: 'https',
+                hostname: 'agromax.lk',
+                pathname: '/wp-content/uploads/**',
+            },
+            {
+                protocol: 'http',
+                hostname: '62.72.56.175',
+                port: '5001',
+                pathname: '/api/uploads/**',
+            },
+        ],
     },
 };
 

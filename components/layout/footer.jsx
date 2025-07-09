@@ -23,10 +23,18 @@ export const FooterTopicContent = ({name}) => {
     )
 }
 
-const FooterSubTopic = ({name, path, color}) => {
+const FooterSubTopic = ({ name, path, color, scrollToTop }) => {
+    const handleClick = (e) => {
+        if (scrollToTop) {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    };
+
     return (
         <Link
-            href={path}
+            href={path || "#"}
+            onClick={handleClick}
             className={`poppins-text text-[12px] text-center text-[${color}] hover:underline`}
         >
             {name}
@@ -141,7 +149,7 @@ function Footer() {
                     <span className="text-[#414141]">•</span>
                     <FooterSubTopic name={"Privacy Policy"} path={"/privacy-policy"} color={"#414141"}/>
                     <span className="text-[#414141]">•</span>
-                    <FooterSubTopic name={"Back to Top"} path={"/"} color={"#414141"}/>
+                    <FooterSubTopic name={"Back to Top"} scrollToTop={true} color={"#414141"} />
                 </div>
             </div>
         </div>

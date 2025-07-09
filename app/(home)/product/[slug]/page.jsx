@@ -431,7 +431,7 @@ const Product = React.memo(() => {
             </div>
 
             {/* Product Details */}
-            <div className="flex flex-col xl:flex-row justify-center gap-6 xl:gap-[24px] mt-5 xl:mt-[20px]">
+            <div className="flex flex-col xl:flex-row justify-center gap-6 xl:gap-[24px] mt-5 xl:mt-[20px] mb-16">
                 {/* Left Column - Images and Actions */}
                 <div className="w-full xl:w-[30%] flex flex-col items-center xl:items-start">
                     {/* Main Product Image */}
@@ -571,30 +571,29 @@ const Product = React.memo(() => {
             )}
 
             {/* Related Products */}
-            <div className="mt-16 sm:mt-20 xl:mt-[100px] mb-12 sm:mb-16 xl:mb-[78px]">
-                <div className="uppercase font-semibold text-lg sm:text-xl xl:text-[24px] tracking-wide mb-6 sm:mb-8 xl:mb-[42px] poppins-text text-[#606060] text-center xl:text-left">
-                    related products
+            {relatedProducts.length > 1 && (
+                <div className="sm:mt-20 xl:mt-[100px] mb-12 sm:mb-16 xl:mb-[78px]">
+                    <div className="uppercase font-semibold text-lg sm:text-xl xl:text-[24px] tracking-wide mb-6 sm:mb-8 xl:mb-[42px] poppins-text text-[#606060] text-center xl:text-left">
+                        related products
+                    </div>
+
+                    {relatedLoading ? (
+                        <div className="text-center text-sm sm:text-base font-medium text-gray-500">
+                            Loading related products...
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8 xl:gap-[48px]">
+                            {relatedProducts
+                                .filter(item => item.id !== product.id)
+                                .map(item => (
+                                    <div key={item.id} className="flex justify-center">
+                                        <ProductCard product={item} />
+                                    </div>
+                                ))}
+                        </div>
+                    )}
                 </div>
-                {relatedLoading ? (
-                    <div className="text-center text-sm sm:text-base font-medium text-gray-500">
-                        Loading related products...
-                    </div>
-                ) : relatedProducts.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8 xl:gap-[48px]">
-                        {relatedProducts
-                            .filter(item => item.id !== product.id)
-                            .map(item => (
-                                <div key={item.id} className="flex justify-center">
-                                    <ProductCard product={item} />
-                                </div>
-                            ))}
-                    </div>
-                ) : (
-                    <div className="text-center text-gray-500">
-                        No related products found
-                    </div>
-                )}
-            </div>
+            )}
         </div>
     );
 });

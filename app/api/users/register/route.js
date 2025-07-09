@@ -80,14 +80,14 @@ export async function POST(request) {
         }
 
         // Send welcome email in background (don't block the response)
-        console.log("Attempting to send welcome email...");
-        sendWelcomeEmail(newUser.email, newUser.name)
-            .then(() => {
-                console.log("Welcome email sent successfully!");
-            })
-            .catch((emailError) => {
-                console.error("Failed to send welcome email:", emailError);
-            });
+        // console.log("Attempting to send welcome email...");
+        // sendWelcomeEmail(newUser.email, newUser.name)
+        //     .then(() => {
+        //         console.log("Welcome email sent successfully!");
+        //     })
+        //     .catch((emailError) => {
+        //         console.error("Failed to send welcome email:", emailError);
+        //     });
 
         // Return success response immediately
         return NextResponse.json({
