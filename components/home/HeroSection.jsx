@@ -4,7 +4,8 @@ import Button from "@/components/Button";
 import {useRouter} from "next/navigation";
 
 function HeroSection() {
-    const slideShowImages = ["/slide-show-1.png", "/slide-show-2.png",  "/slide-show-3.png"];
+    // const slideShowImages = ["/slide-show-1.png", "/slide-show-2.png",  "/slide-show-3.png"];
+    const slideShowImages = ["/slide-show-4.jpg", "/slide-show-5.jpg",  "/slide-show-6.jpg", "/slide-show-7.jpg"];
     const [currentIndex, setCurrentIndex] = useState(0);
     const router = useRouter();
 

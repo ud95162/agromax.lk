@@ -18,7 +18,7 @@ const Products = () => {
         try {
             setLoading(true);
             setError(null);
-            const response = await fetch("/api/category");
+            const response = await fetch("/api/category/active");
 
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);

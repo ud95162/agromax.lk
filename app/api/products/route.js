@@ -104,7 +104,14 @@ export async function POST(request) {
             }, {status: 400});
         }
 
-        const slug = name.toLowerCase().replace(/\s+/g, "-");
+        const slug = name
+            .toLowerCase()
+            .replace(/["“”'’]/g, "")        // Remove all quotation marks
+            .replace(/[\s/|]+/g, "-")       // Replace spaces, slashes, and pipes with hyphens
+            .replace(/[,()]+/g, "")         // Remove commas and parentheses
+            .replace(/-+/g, "-")            // Replace multiple dashes with single dash
+            .replace(/[^a-z0-9-]+/g, "")    // Remove any other characters except a-z, 0-9, and -
+            .replace(/^-+|-+$/g, "");       // Trim dashes from start/end
 
         const existingProduct = await executeQuery({
             query: "SELECT id FROM products WHERE slug = ?",

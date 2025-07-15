@@ -19,8 +19,8 @@ const SpecificationTable = ({ specifications }) => {
             <div className="poppins-text text-[14px] sm:text-[16px] tracking-wide text-black min-w-[320px]">
                 {Object.entries(parsedSpecifications).map(([key, value], keyIndex) => (
                     <div key={key} className="mb-3">
-                        {typeof value === 'object' ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_1fr]">
+                        {typeof value === 'object' && !Array.isArray(value) ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-[2fr_1fr_1fr]">
                                 {/* Main key cell */}
                                 <div
                                     className="uppercase flex items-center py-2 border-b border-gray-300 sm:border-none"
@@ -61,18 +61,32 @@ const SpecificationTable = ({ specifications }) => {
                                     );
                                 })}
                             </div>
+                        ) : Array.isArray(value) ? (
+                            <div className='mt-[40px]'>
+                                <div className="uppercase font-semibold text-[18px] sm:text-[20px] tracking-wider mb-2">
+                                    {key}
+                                </div>
+                                <ul className="poppins-text text-[14px] sm:text-[16px] tracking-wide text-black list-disc pl-6">
+                                    {value.map((item, index) => (
+                                        <li key={index} className="py-1">
+                                            {item}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+
                         ) : (
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 py-2">
+                            <div className="grid grid-cols-[1fr_3fr] gap-x-6 py-2">
                                 <div className="uppercase flex items-center">{key}</div>
-                                <div></div>
                                 <div className="flex items-center justify-end text-right">
                                     {value}
                                 </div>
                             </div>
+
                         )}
 
-                        {/* Divider */}
-                        {keyIndex < Object.keys(parsedSpecifications).length - 1 && (
+                        {/* Divider - only for non-array items */}
+                        {keyIndex < Object.keys(parsedSpecifications).length - 1 && !Array.isArray(value) && (
                             <div className="border-b border-gray-300 mt-3"></div>
                         )}
                     </div>

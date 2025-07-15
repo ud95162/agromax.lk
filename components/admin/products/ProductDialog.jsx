@@ -343,19 +343,19 @@ function ProductDialog({product, category, subCategory}) {
                                     ))}
                                 </select>
                             </div>
-                            <div className="space-y-2">
-                                <label htmlFor="shortDescription" className="block text-sm font-medium text-gray-700">
-                                    Short Description
-                                </label>
-                                <textarea
-                                    id="shortDescription"
-                                    placeholder={"1”x1” | 0.5HP | 108Ft"}
-                                    value={formData.shortDescription}
-                                    onChange={(e) => setFormData({...formData, shortDescription: e.target.value})}
-                                    rows={2}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical"
-                                />
-                            </div>
+                            {/*<div className="space-y-2">*/}
+                            {/*    <label htmlFor="shortDescription" className="block text-sm font-medium text-gray-700">*/}
+                            {/*        Short Description*/}
+                            {/*    </label>*/}
+                            {/*    <textarea*/}
+                            {/*        id="shortDescription"*/}
+                            {/*        placeholder={"1”x1” | 0.5HP | 108Ft"}*/}
+                            {/*        value={formData.shortDescription}*/}
+                            {/*        onChange={(e) => setFormData({...formData, shortDescription: e.target.value})}*/}
+                            {/*        rows={2}*/}
+                            {/*        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical"*/}
+                            {/*    />*/}
+                            {/*</div>*/}
                             <div className="space-y-2">
                                 <label htmlFor="warranty" className="block text-sm font-medium text-gray-700">
                                     Warranty
@@ -466,18 +466,18 @@ function ProductDialog({product, category, subCategory}) {
                                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 />
                             </div>
-                            <div className="space-y-2">
-                                <label htmlFor="description" className="block text-sm font-medium text-gray-700">
-                                    Description
-                                </label>
-                                <textarea
-                                    id="description"
-                                    value={formData.description}
-                                    onChange={(e) => setFormData({...formData, description: e.target.value})}
-                                    rows={3}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical"
-                                />
-                            </div>
+                            {/*<div className="space-y-2">*/}
+                            {/*    <label htmlFor="description" className="block text-sm font-medium text-gray-700">*/}
+                            {/*        Description*/}
+                            {/*    </label>*/}
+                            {/*    <textarea*/}
+                            {/*        id="description"*/}
+                            {/*        value={formData.description}*/}
+                            {/*        onChange={(e) => setFormData({...formData, description: e.target.value})}*/}
+                            {/*        rows={3}*/}
+                            {/*        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-vertical"*/}
+                            {/*    />*/}
+                            {/*</div>*/}
                             <div className="space-y-2">
                                 <label htmlFor="sku" className="block text-sm font-medium text-gray-700">
                                     SKU

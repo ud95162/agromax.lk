@@ -2,7 +2,7 @@ import {executeQuery} from "@/lib/db";
 
 export async function GET(request, { params }) {
     try {
-        const slug = params.slug;
+        const {slug}= await params;
 
         if (!slug) {
             return Response.json({

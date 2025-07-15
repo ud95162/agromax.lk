@@ -19,7 +19,7 @@ const CategoryPage = React.memo(() => {
         if (!slug) return;
 
         try {
-            const response = await fetch(`/api/subCategories/category/${slug}`);
+            const response = await fetch(`/api/subCategories/category/active/${slug}`);
             if (!response.ok) {
                 throw new Error(`Failed to fetch subcategories: ${response.status}`);
             }
@@ -59,7 +59,7 @@ const CategoryPage = React.memo(() => {
             // Fetch both category and subcategories in parallel
             const [categoryResponse, subCategoriesResponse] = await Promise.all([
                 fetch(`/api/category/slug/${slug}`),
-                fetch(`/api/subCategories/category/${slug}`)
+                fetch(`/api/subCategories/category/active/${slug}`)
             ]);
 
             // Handle category response

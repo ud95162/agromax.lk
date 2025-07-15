@@ -14,11 +14,8 @@ const ProductCard = React.memo(({ product }) => {
     return (
         <div className="w-[300px] h-[320px] bg-white rounded-[10px] p-[18px] flex flex-col justify-between">
             <div className="flex flex-col">
-                <div className="poppins-text font-semibold text-[18px] tracking-wide">
+                <div className="poppins-text font-semibold text-[18px] tracking-wide h-[85px] z-2 leading-6">
                     {product.name}
-                </div>
-                <div className="poppins-text text-[12px] tracking-wider mt-2">
-                    {product.shortDescription}
                 </div>
                 <div className="flex justify-center mt-2">
                     <Image
@@ -28,6 +25,7 @@ const ProductCard = React.memo(({ product }) => {
                         height={150}
                         loading="lazy"
                         placeholder="blur"
+                        unoptimized
                         blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
                     />
                 </div>

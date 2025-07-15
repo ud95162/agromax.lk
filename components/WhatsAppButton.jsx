@@ -153,7 +153,7 @@ export default function WhatsAppButton() {
 
         // It was a click - open WhatsApp
         e.preventDefault();
-        const phoneNumber = "94771234567"; // Replace with your actual number
+        const phoneNumber = "0763886814"; // Replace with your actual number
         const message = "Hello! I'm interested in your services."; // Optional pre-filled message
         const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
         window.open(whatsappUrl, '_blank', 'noopener,noreferrer');

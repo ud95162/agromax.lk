@@ -378,7 +378,6 @@ const Product = React.memo(() => {
 
     const handleOrderSuccess = useCallback(() => {
         setToggleCheckout(false);
-        toast.success('Order placed successfully!');
     }, []);
 
     // Effects
@@ -432,11 +431,11 @@ const Product = React.memo(() => {
             </div>
 
             {/* Product Details */}
-            <div className="flex flex-col xl:flex-row justify-center gap-6 xl:gap-[24px] mt-5 xl:mt-[20px]">
+            <div className="flex flex-col xl:flex-row justify-center gap-6 xl:gap-[24px] mt-5 xl:mt-[20px] mb-16">
                 {/* Left Column - Images and Actions */}
                 <div className="w-full xl:w-[30%] flex flex-col items-center xl:items-start">
                     {/* Main Product Image */}
-                    <div className="relative w-64 h-64 sm:w-80 sm:h-80 xl:w-[300px] xl:h-[300px] 2xl:w-[320px] 2xl:h-[320px] mx-auto mb-8 sm:mb-10 xl:mb-[48px]">
+                    <div className="relative w-64 h-64 sm:w-80 sm:h-80 xl:w-[300px] xl:h-[300px] 2xl:w-[320px] 2xl:h-[320px] mx-auto mb-8 sm:mb-10 xl:mb-[48px] p-[20px]">
                         {!imageError && displayImage ? (
                             <Image
                                 src={displayImage}
@@ -511,20 +510,34 @@ const Product = React.memo(() => {
                         {product.name} <br className="hidden sm:block" />
                         <span className="block sm:inline">{product.shortDescription}</span>
                     </div>
-                    <div className="uppercase font-semibold text-lg sm:text-xl xl:text-[20px] 2xl:text-[24px] tracking-wide poppins-text text-[#606060] text-center xl:text-left mb-4 sm:mb-6">
-                        Product code: {product.code}
-                    </div>
 
-                    {/* Specifications Table - Make it responsive */}
-                    <div className="overflow-x-auto">
-                        <SpecificationTable specifications={product.specification} />
-                    </div>
+                    {product.code && (
+                        <div className="uppercase font-semibold text-lg sm:text-xl xl:text-[20px] 2xl:text-[24px] tracking-wide poppins-text text-[#606060] text-center xl:text-left mb-4 sm:mb-6">
+                            Product code: {product.code}
+                        </div>
+                    )}
+
+                    {(() => {
+                        try {
+                            const specObj = JSON.parse(product.specification || "{}");
+                            return Object.keys(specObj).length > 0 ? (
+                                <div className="overflow-x-auto">
+                                    <SpecificationTable specifications={product.specification} />
+                                </div>
+                            ) : null;
+                        } catch (e) {
+                            return null;
+                        }
+                    })()}
+
 
                     <div className="mt-6 sm:mt-8 xl:mt-[42px] poppins-text font-semibold text-base sm:text-lg tracking-wider uppercase text-center xl:text-left">
                         {product.warranty}
                     </div>
                     <div className="mt-4 sm:mt-6 xl:mt-[28px] text-sm sm:text-base tracking-widest text-center xl:text-left">
-                        <p className="uppercase leading-loose">sku: {product.sku}</p>
+                        {product.sku && (
+                            <p className="uppercase leading-loose">sku: {product.sku}</p>
+                        )}
                         {category && subcategory && (
                             <p className="break-words">
                                 Categories: {category.name}, {subcategory.name}
@@ -558,30 +571,29 @@ const Product = React.memo(() => {
             )}
 
             {/* Related Products */}
-            <div className="mt-16 sm:mt-20 xl:mt-[100px] mb-12 sm:mb-16 xl:mb-[78px]">
-                <div className="uppercase font-semibold text-lg sm:text-xl xl:text-[24px] tracking-wide mb-6 sm:mb-8 xl:mb-[42px] poppins-text text-[#606060] text-center xl:text-left">
-                    related products
+            {relatedProducts.length > 1 && (
+                <div className="sm:mt-20 xl:mt-[100px] mb-12 sm:mb-16 xl:mb-[78px]">
+                    <div className="uppercase font-semibold text-lg sm:text-xl xl:text-[24px] tracking-wide mb-6 sm:mb-8 xl:mb-[42px] poppins-text text-[#606060] text-center xl:text-left">
+                        related products
+                    </div>
+
+                    {relatedLoading ? (
+                        <div className="text-center text-sm sm:text-base font-medium text-gray-500">
+                            Loading related products...
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8 xl:gap-[48px]">
+                            {relatedProducts
+                                .filter(item => item.id !== product.id)
+                                .map(item => (
+                                    <div key={item.id} className="flex justify-center">
+                                        <ProductCard product={item} />
+                                    </div>
+                                ))}
+                        </div>
+                    )}
                 </div>
-                {relatedLoading ? (
-                    <div className="text-center text-sm sm:text-base font-medium text-gray-500">
-                        Loading related products...
-                    </div>
-                ) : relatedProducts.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-8 xl:gap-[48px]">
-                        {relatedProducts
-                            .filter(item => item.id !== product.id)
-                            .map(item => (
-                                <div key={item.id} className="flex justify-center">
-                                    <ProductCard product={item} />
-                                </div>
-                            ))}
-                    </div>
-                ) : (
-                    <div className="text-center text-gray-500">
-                        No related products found
-                    </div>
-                )}
-            </div>
+            )}
         </div>
     );
 });

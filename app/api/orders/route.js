@@ -73,7 +73,7 @@ export async function POST(request) {
             const quantity = isCart ? item.quantity : qty;
             const price = isCart ? item.price : (item.discountPrice || item.regularPrice);
 
-            if (product.isStock && product.stock >= quantity) {
+            if (product.isStock) {
                 await connection.execute(
                     "UPDATE products SET stock = ? WHERE id = ?",
                     [product.stock - quantity, product.id]
