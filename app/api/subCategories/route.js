@@ -32,7 +32,7 @@ export async function POST(request){
 
         if(subCategoryId) {
             const subCategory = await executeQuery({
-                query: 'SELECT id, slug FROM subcategories WHERE id = ?',
+                query: 'SELECT id, slug FROM subCategories WHERE id = ?',
                 values: [subCategoryId]
             })
 

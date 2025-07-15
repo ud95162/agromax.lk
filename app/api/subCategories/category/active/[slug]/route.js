@@ -24,7 +24,7 @@ export async function GET(request, { params }) {
         }
 
         const subCategories = await executeQuery({
-            query: 'SELECT * FROM subcategories where categoryId = ? AND isActive = ?',
+            query: 'SELECT * FROM subCategories where categoryId = ? AND isActive = ?',
             values: [category[0].id, true]
         })
 
