@@ -335,3 +335,10 @@ INSERT INTO users (
              'user',
              TRUE
          );
+
+
+
+
+
+ALTER TABLE orders ADD COLUMN orderNumber VARCHAR(255);
+ALTER TABLE orders ADD UNIQUE(orderNumber);

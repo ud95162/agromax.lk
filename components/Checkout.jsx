@@ -1,11 +1,14 @@
 import React, {useEffect, useState} from 'react';
 import {toast} from "react-hot-toast";
+import {useRouter} from "next/navigation"; // Add this import
 
 function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartItems}) {
+    const router = useRouter(); // Add router hook
     const [orderItems, setOrderItems] = useState([]);
+    const [isProcessing, setIsProcessing] = useState(false); // Add processing state
     const [formData, setFormData] = useState({
         userId: -1,
-        paymentMethod: '',
+        paymentMethod: 'cod',
         billingName: '',
         billingAddress: '',
         billingPhone: '',
@@ -58,6 +61,12 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
 
         if (!formData.billingPhone.trim()) {
             newErrors.billingPhone = 'Billing phone is required';
+        }
+
+        if (!formData.email.trim()) {
+            newErrors.email = 'Email address is required';
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+            newErrors.email = 'Please enter a valid email address';
         }
 
         if (!formData.sameAsBilling) {
@@ -126,9 +135,17 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
     };
 
     const handleSubmit = async () => {
+        console.log('🔄 Submit button clicked'); // Debug log
+
         if (!validateForm()) {
+            console.log('❌ Form validation failed', errors);
             return;
         }
+
+        console.log('✅ Form validation passed, starting order submission');
+
+        // Start processing
+        setIsProcessing(true);
 
         const finalTotal = calculateTotal();
 
@@ -142,14 +159,21 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
 
         const token = localStorage.getItem('authToken');
         if (token) {
-            const user = JSON.parse(localStorage.getItem('user'));
-            finalFormData = {...finalFormData, userId: user.id};
+            try {
+                const user = JSON.parse(localStorage.getItem('user'));
+                finalFormData = {...finalFormData, userId: user.id};
+            } catch (e) {
+                console.warn('Could not parse user from localStorage:', e);
+            }
         }
-        console.log('Checkout data:', finalFormData);
-        console.log('Order items:', orderItems);
-        console.log('Total:', finalTotal);
+
+        console.log('📝 Checkout data:', finalFormData);
+        console.log('📦 Order items:', orderItems);
+        console.log('💰 Total:', finalTotal);
 
         try {
+            console.log('🚀 Making API call to /api/orders');
+
             const response = await fetch('/api/orders', {
                 method: 'POST',
                 headers: {
@@ -158,30 +182,58 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
                 body: JSON.stringify(finalFormData),
             });
 
+            console.log('📡 API Response status:', response.status);
+            console.log('📡 API Response ok:', response.ok);
+
             if (response.ok) {
                 const result = await response.json();
-                console.log("Order placed successfully:", result);
+                console.log("✅ Order placed successfully:", result);
 
-                // Only show success message - let the parent component handle cart clearing
-                toast.success("Order placed successfully");
+                // Show success message with order number
+                toast.success(`Order ${result.orderNumber || result.orderId || 'placed'} successfully!`);
 
                 // Call the success callback - parent will handle cart clearing
                 if (onOrderSuccess) {
                     onOrderSuccess();
                 }
 
+                // Navigate to home page after a short delay
+                setTimeout(() => {
+                    router.push('/');
+                }, 1500);
+
             } else {
                 const error = await response.json();
-                console.error("Order failed:", error);
+                console.error("❌ Order failed:", error);
                 toast.error(error.message || "Failed to place order");
+                setIsProcessing(false); // Re-enable button on error
             }
         } catch (err) {
-            console.error("Something went wrong:", err);
+            console.error("💥 Network/API Error:", err);
             toast.error("Something went wrong. Please try again.");
+            setIsProcessing(false); // Re-enable button on error
         }
     };
 
     const calculatedTotal = calculateTotal();
+
+    // Check if form has required fields filled
+    const isFormValid = () => {
+        const hasRequiredBilling = formData.billingName.trim() &&
+            formData.billingAddress.trim() &&
+            formData.billingPhone.trim() &&
+            formData.email.trim();
+
+        const hasRequiredShipping = formData.sameAsBilling ||
+            (formData.shippingName.trim() &&
+                formData.shippingAddress.trim() &&
+                formData.shippingPhone.trim());
+
+        const hasPaymentMethod = formData.paymentMethod !== '';
+        const hasItems = orderItems.length > 0;
+
+        return hasRequiredBilling && hasRequiredShipping && hasPaymentMethod && hasItems;
+    };
 
     return (
         <div className="mx-auto max-w-7xl px-4">
@@ -208,9 +260,10 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
                                         name="billingName"
                                         value={formData.billingName}
                                         onChange={handleInputChange}
+                                        disabled={isProcessing}
                                         className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#049047] focus:border-transparent ${
-                                            errors.billingName ? 'border-red-500' : 'border-gray-300'
-                                        }`}
+                                            isProcessing ? 'bg-gray-100 cursor-not-allowed' : ''
+                                        } ${errors.billingName ? 'border-red-500' : 'border-gray-300'}`}
                                         placeholder="Enter full name"
                                     />
                                     {errors.billingName && (
@@ -226,10 +279,11 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
                                         name="billingAddress"
                                         value={formData.billingAddress}
                                         onChange={handleInputChange}
+                                        disabled={isProcessing}
                                         rows={3}
                                         className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#049047] focus:border-transparent ${
-                                            errors.billingAddress ? 'border-red-500' : 'border-gray-300'
-                                        }`}
+                                            isProcessing ? 'bg-gray-100 cursor-not-allowed' : ''
+                                        } ${errors.billingAddress ? 'border-red-500' : 'border-gray-300'}`}
                                         placeholder="Enter billing address"
                                     />
                                     {errors.billingAddress && (
@@ -246,9 +300,10 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
                                         name="billingPhone"
                                         value={formData.billingPhone}
                                         onChange={handleInputChange}
+                                        disabled={isProcessing}
                                         className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#049047] focus:border-transparent ${
-                                            errors.billingPhone ? 'border-red-500' : 'border-gray-300'
-                                        }`}
+                                            isProcessing ? 'bg-gray-100 cursor-not-allowed' : ''
+                                        } ${errors.billingPhone ? 'border-red-500' : 'border-gray-300'}`}
                                         placeholder="Enter phone number"
                                     />
                                     {errors.billingPhone && (
@@ -256,17 +311,23 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
                                     )}
                                 </div>
 
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
-                                <input
-                                    type="email"
-                                    name="email"
-                                    value={formData.email}
-                                    onChange={handleInputChange}
-                                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#049047] focus:border-transparent ${
-                                        errors.email ? 'border-red-500' : 'border-gray-300'
-                                    }`}
-                                    placeholder="Enter email address"
-                                />
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Email Address *</label>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleInputChange}
+                                        disabled={isProcessing}
+                                        className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#049047] focus:border-transparent ${
+                                            isProcessing ? 'bg-gray-100 cursor-not-allowed' : ''
+                                        } ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
+                                        placeholder="Enter email address"
+                                    />
+                                    {errors.email && (
+                                        <p className="text-red-500 text-sm mt-1">{errors.email}</p>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
@@ -282,6 +343,7 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
                                     name="sameAsBilling"
                                     checked={formData.sameAsBilling}
                                     onChange={handleInputChange}
+                                    disabled={isProcessing}
                                     className="h-4 w-4 text-green-600 focus:ring-[#049047] border-gray-300 rounded"
                                 />
                                 <label htmlFor="sameAsBilling"
@@ -300,9 +362,9 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
                                         name="shippingName"
                                         value={formData.shippingName}
                                         onChange={handleInputChange}
-                                        disabled={formData.sameAsBilling}
+                                        disabled={formData.sameAsBilling || isProcessing}
                                         className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#049047] focus:border-transparent ${
-                                            formData.sameAsBilling ? 'bg-gray-100 text-gray-500' : ''
+                                            formData.sameAsBilling || isProcessing ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : ''
                                         } ${errors.shippingName ? 'border-red-500' : 'border-gray-300'}`}
                                         placeholder="Enter full name"
                                     />
@@ -319,10 +381,10 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
                                         name="shippingAddress"
                                         value={formData.shippingAddress}
                                         onChange={handleInputChange}
-                                        disabled={formData.sameAsBilling}
+                                        disabled={formData.sameAsBilling || isProcessing}
                                         rows={3}
                                         className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#049047] focus:border-transparent ${
-                                            formData.sameAsBilling ? 'bg-gray-100 text-gray-500' : ''
+                                            formData.sameAsBilling || isProcessing ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : ''
                                         } ${errors.shippingAddress ? 'border-red-500' : 'border-gray-300'}`}
                                         placeholder="Enter shipping address"
                                     />
@@ -340,9 +402,9 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
                                         name="shippingPhone"
                                         value={formData.shippingPhone}
                                         onChange={handleInputChange}
-                                        disabled={formData.sameAsBilling}
+                                        disabled={formData.sameAsBilling || isProcessing}
                                         className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-[#049047] focus:border-transparent ${
-                                            formData.sameAsBilling ? 'bg-gray-100 text-gray-500' : ''
+                                            formData.sameAsBilling || isProcessing ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : ''
                                         } ${errors.shippingPhone ? 'border-red-500' : 'border-gray-300'}`}
                                         placeholder="Enter phone number"
                                     />
@@ -399,6 +461,14 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
 
                         {/* Price Breakdown */}
                         <div className="space-y-3 mb-6">
+                            <div className="flex justify-between text-sm text-gray-600">
+                                <span>Subtotal</span>
+                                <span>Rs.{calculatedTotal.toFixed(2)}</span>
+                            </div>
+                            <div className="flex justify-between text-sm text-green-600">
+                                <span>Delivery (Island-wide)</span>
+                                <span className="font-semibold">FREE</span>
+                            </div>
                             <div className="border-t border-gray-200 pt-3">
                                 <div className="flex justify-between">
                                     <span className="text-lg font-semibold">Total</span>
@@ -409,45 +479,35 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
                             </div>
                         </div>
 
+                        {/* Free Delivery Notice */}
+                        <div className="mb-6 p-3 bg-green-50 border border-green-200 rounded-lg">
+                            <div className="flex items-center space-x-2">
+                                <span className="text-green-600">🚚</span>
+                                <span className="text-sm font-medium text-green-800">
+                                    Free Island-wide Delivery
+                                </span>
+                            </div>
+                            <p className="text-xs text-green-700 mt-1 ml-6">
+                                We deliver to all areas across Sri Lanka at no extra cost!
+                            </p>
+                        </div>
+
+                        {/* Payment Methods */}
                         {errors.paymentMethod && (
                             <p className="text-red-500 text-sm mb-3">{errors.paymentMethod}</p>
                         )}
                         <div className="flex flex-col gap-3 mb-10">
-                            <label
-                                className="flex items-center space-x-3 pl-3 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="paymentMethod"
-                                    value="card"
-                                    checked={formData.paymentMethod === 'card'}
-                                    onChange={handleInputChange}
-                                    className="text-blue-600"
-                                />
-                                <span>Card Payment</span>
-                            </label>
-                            <label
-                                className="flex items-center space-x-3 pl-3 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="paymentMethod"
-                                    value="bank_transfer"
-                                    checked={formData.paymentMethod === 'bank_transfer'}
-                                    onChange={handleInputChange}
-                                    className="text-blue-600"
-                                />
-                                <span>Bank Transfer</span>
-                            </label>
-                            <label
-                                className="flex items-center space-x-3 pl-3 cursor-pointer">
+                            <label className="flex items-center space-x-3 pl-3 cursor-pointer">
                                 <input
                                     type="radio"
                                     name="paymentMethod"
                                     value="cod"
                                     checked={formData.paymentMethod === 'cod'}
                                     onChange={handleInputChange}
+                                    disabled={isProcessing}
                                     className="text-blue-600"
                                 />
-                                <span>Cash on Delivery</span>
+                                <span className={isProcessing ? 'text-gray-400' : ''}>Cash on Delivery</span>
                             </label>
                         </div>
 
@@ -455,14 +515,28 @@ function Checkout({isCart, product, quantity, total = 0, onOrderSuccess, cartIte
                         <button
                             type="button"
                             onClick={handleSubmit}
-                            disabled={orderItems.length === 0}
-                            className={`w-full text-white py-3 px-6 rounded-lg font-semibold transition duration-200 ${
-                                orderItems.length === 0
+                            disabled={!isFormValid() || isProcessing}
+                            className={`w-full text-white py-3 px-6 rounded-lg font-semibold transition duration-200 flex items-center justify-center ${
+                                !isFormValid() || isProcessing
                                     ? 'bg-gray-400 cursor-not-allowed'
                                     : 'bg-[#097E41] hover:bg-[#049047] focus:outline-none focus:ring-2 focus:ring-[#049047] focus:ring-offset-2 cursor-pointer'
                             }`}
                         >
-                            {orderItems.length === 0 ? 'No Items to Order' : 'Complete Order'}
+                            {isProcessing ? (
+                                <>
+                                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    Processing...
+                                </>
+                            ) : orderItems.length === 0 ? (
+                                'No Items to Order'
+                            ) : !isFormValid() ? (
+                                'Complete All Required Fields'
+                            ) : (
+                                'Complete Order'
+                            )}
                         </button>
 
                         {/* Security Notice */}

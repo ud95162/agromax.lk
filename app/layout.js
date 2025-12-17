@@ -14,6 +14,14 @@ const robotoCondensed = Roboto_Condensed({
     variable: "--font-robotoCondensed"
 });
 
+export const metadata = {
+    title: 'Agromax',
+    icons: {
+        icon: '/favicon.ico',
+        shortcut: '/favicon.ico',
+        apple: '/apple-touch-icon.png', // Optional: for Apple devices
+    },
+}
 function RootLayout({children}) {
     return (
         <html

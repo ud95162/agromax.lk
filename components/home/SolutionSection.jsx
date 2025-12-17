@@ -1,11 +1,14 @@
+"use client"
 import React from 'react';
 import Image from "next/image";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
 
 function SolutionSection(props) {
+    const router = useRouter();
     const solutions = [
         {
-            title: "Surface Mount Pumps",
+            title: "Centrifugal Pumps",
             description: "High-efficiency pumps designed for surface water movement.",
             image: "/solutions/s-1.png",
             bgImg: "/solutions/bgImg-1.png",
@@ -61,7 +64,7 @@ function SolutionSection(props) {
                 <div className="lg:flex h-full">
 
                     <div className=' lg:hidden flex  flex-row gap-2'>
-                        <div className="w-[100px] h-[100px] xl:w-[180px] xl:h-[180px] flex-shrink-0">
+                        <div className="w-[100px] h-[100px] xl:w-[180px] xl:h-[180px] flex-shrink-0" onClick={()=>{router.push(solutions[number].path)}}>
                             <Image
                                 src={solutions[number].image}
                                 alt={"Solution " + number}
@@ -70,12 +73,12 @@ function SolutionSection(props) {
                                 className="w-[100px] h-[100px] xl:w-[180px] xl:h-[180px] object-contain"
                             />
                         </div>
-                        <div className="poppins-text font-medium text-[20px] text-black leading-tight mb-4">
+                        <div className="poppins-text font-medium text-[20px] text-black leading-tight mb-4" onClick={()=>{router.push(solutions[number].path)}}>
                             {solutions[number].title}
                         </div>
                     </div>
                     {/* Left - Image */}
-                    <div className="hidden lg:block w-[100px] h-[100px] lg:w-[180px] lg:h-[180px] flex-shrink-0">
+                    <div className="hidden lg:block w-[100px] h-[100px] lg:w-[180px] lg:h-[180px] flex-shrink-0 cursor-pointer" onClick={()=>{router.push(solutions[number].path)}}>
                         <Image
                             src={solutions[number].image}
                             alt={"Solution " + number}
@@ -91,10 +94,10 @@ function SolutionSection(props) {
                     {/* Right - Content */}
                     <div className="flex flex-col lg:justify-between flex-1 h-full">
                         <div>
-                            <div className="hidden lg:block poppins-text font-medium text-[20px] xl-text-[24px] text-black leading-tight mb-4">
+                            <div className="hidden lg:block poppins-text font-medium text-[20px] xl-text-[24px] text-black leading-tight mb-4 cursor-pointer" onClick={()=>{router.push(solutions[number].path)}}>
                                 {solutions[number].title}
                             </div>
-                            <p className="poppins-text text-[11px] text-gray-600 leading-[16px]">
+                            <p className="poppins-text text-[11px] text-gray-600 leading-[16px] cursor-pointer" onClick={()=>{router.push(solutions[number].path)}}>
                                 {solutions[number].description}
                             </p>
                         </div>

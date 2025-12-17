@@ -84,7 +84,7 @@ function Footer() {
                     </div>
                     <div className={'gap-2 flex flex-col'}>
                         <FooterTopic name={"open hours"}/>
-                        <FooterTopicContent name={"Mon - Sat 8.00 - 18.00"}/>
+                        <FooterTopicContent name={"Mon - Sat 9.00 am - 5.00 pm"}/>
                     </div>
                 </div>
 
@@ -138,9 +138,6 @@ function Footer() {
                 {/* Copyright */}
                 <div className={"poppins-text text-[10px] md:text-[10px] text-[#414141] text-center lg:text-left"}>
                     © 2025 Agromax Inc. All rights reserved.
-                    <br className="hidden lg:block"/>
-                    <span className="lg:hidden"> </span>
-                    Designed & Developed By CloudeDesign (Pvt) Ltd.
                 </div>
 
                 {/* Bottom Links */}

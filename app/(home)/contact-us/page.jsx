@@ -50,7 +50,7 @@ function ContactUs(props) {
                         </div>
                         <div className="gap-2 flex flex-col">
                             <FooterTopic name={"open hours"} />
-                            <FooterTopicContent name={"Mon - Sat 8.00 - 18.00"} />
+                            <FooterTopicContent name={"Mon - Sat 9.00 am - 5.00 pm"} />
                         </div>
                     </div>
 
